@@ -21,7 +21,7 @@
   --border: 2px solid #000000;
   --shadow: 3px 3px 0px #000000;
   --shadow-sm: 2px 2px 0px #000000;
-  --font: "VT323", "Courier New", Courier, monospace;
+  --font: "Times New Roman", Times, "Liberation Serif", serif;
   --radius: 0px;
   --tap-target: 44px;
   --container: 640px;
@@ -35,9 +35,8 @@
   margin: 0;
   padding: 0;
   border-radius: 0px !important;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: unset;
-  font-smooth: never;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── BASE ──────────────────────────────────────────────────── */
@@ -45,11 +44,9 @@ html {
   background-color: var(--bg);
   color: var(--fg);
   font-family: var(--font);
-  font-size: 20px;
-  line-height: 1.4;
-  /* Force pixel-perfect text */
-  text-rendering: optimizeSpeed;
-  image-rendering: pixelated;
+  font-size: 18px;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -477,7 +474,7 @@ tr:nth-child(even) td {
 /* ── RESPONSIVE: mobile first ────────────────────────────────── */
 @media (min-width: 640px) {
   html {
-    font-size: 22px;
+    font-size: 19px;
   }
 
   .banner h1 {

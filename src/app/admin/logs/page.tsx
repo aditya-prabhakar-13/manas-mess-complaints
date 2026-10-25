@@ -249,7 +249,7 @@ export default async function AdminLogsPage({ searchParams }: AdminLogsPageProps
                       <td style={{ padding: "8px 6px" }}>
                         <strong>{lg.identifier}</strong>
                       </td>
-                      <td style={{ padding: "8px 6px", fontFamily: "monospace" }}>
+                      <td style={{ padding: "8px 6px" }}>
                         {lg.ipAddress}
                       </td>
                       <td style={{ padding: "8px 6px" }}>
@@ -313,7 +313,7 @@ export default async function AdminLogsPage({ searchParams }: AdminLogsPageProps
                       <td style={{ padding: "8px 6px" }}>
                         {s.meal?.toUpperCase() || "—"}
                       </td>
-                      <td style={{ padding: "8px 6px", fontFamily: "monospace" }}>
+                      <td style={{ padding: "8px 6px" }}>
                         {s.ipAddress}
                       </td>
                       <td style={{ padding: "8px 6px" }}>

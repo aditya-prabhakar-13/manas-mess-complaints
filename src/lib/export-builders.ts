@@ -88,14 +88,14 @@ export function buildComplaintsPDF(
 
       // Header Banner
       doc
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(16)
         .text("MANAS HOSTEL — MESS COMPLAINT REPORT", { align: "left" });
 
       doc.moveDown(0.3);
 
       doc
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(9)
         .fillColor("#444444")
         .text(
@@ -117,7 +117,7 @@ export function buildComplaintsPDF(
 
       if (complaints.length === 0) {
         doc
-          .font("Helvetica")
+          .font("Times-Roman")
           .fontSize(11)
           .fillColor("#666666")
           .text("No complaints found for this selection.", { align: "center" });
@@ -132,7 +132,7 @@ export function buildComplaintsPDF(
 
           // Complaint Header Row
           doc
-            .font("Helvetica-Bold")
+            .font("Times-Bold")
             .fontSize(10)
             .fillColor("#000000")
             .text(
@@ -146,7 +146,7 @@ export function buildComplaintsPDF(
 
           // Subheader Row
           doc
-            .font("Helvetica")
+            .font("Times-Roman")
             .fontSize(8.5)
             .fillColor("#555555")
             .text(
@@ -158,7 +158,7 @@ export function buildComplaintsPDF(
 
           // Complaint Body
           doc
-            .font("Helvetica")
+            .font("Times-Roman")
             .fontSize(9.5)
             .fillColor("#000000")
             .text(c.complaintText, {
@@ -245,13 +245,13 @@ export function buildRosterPDF(students: ExportStudent[]): Promise<Buffer> {
       doc.on("error", (err: Error) => reject(err));
 
       doc
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(16)
         .text("MANAS HOSTEL — RESIDENT ROSTER REPORT");
 
       doc.moveDown(0.3);
       doc
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(9)
         .fillColor("#444444")
         .text(
@@ -268,20 +268,20 @@ export function buildRosterPDF(students: ExportStudent[]): Promise<Buffer> {
         if (doc.y > 720) doc.addPage();
 
         doc
-          .font("Helvetica-Bold")
+          .font("Times-Bold")
           .fontSize(9.5)
           .fillColor("#000000")
           .text(
             `${s.rollNumber} — ${s.name}   [Block ${s.block}-${s.roomNumber}]`,
             { continued: true }
           )
-          .font("Helvetica")
+          .font("Times-Roman")
           .fontSize(8.5)
           .fillColor(s.isActive ? "#006600" : "#777777")
           .text(`  (${s.isActive ? "ACTIVE" : "INACTIVE"})`);
 
         doc
-          .font("Helvetica")
+          .font("Times-Roman")
           .fontSize(8.5)
           .fillColor("#555555")
           .text(`Course: ${s.course}   |   Joining Year: ${s.yearOfJoining}`);
@@ -347,13 +347,13 @@ export function buildAuditPDF(logs: ExportAuditLog[]): Promise<Buffer> {
       doc.on("error", (err: Error) => reject(err));
 
       doc
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(16)
         .text("MANAS HOSTEL — ADMINISTRATIVE AUDIT TRAIL");
 
       doc.moveDown(0.3);
       doc
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(9)
         .fillColor("#444444")
         .text(`Total Records: ${logs.length}   |   Generated: ${formatISTDateTime(new Date())}`);
@@ -366,14 +366,14 @@ export function buildAuditPDF(logs: ExportAuditLog[]): Promise<Buffer> {
         if (doc.y > 720) doc.addPage();
 
         doc
-          .font("Helvetica-Bold")
+          .font("Times-Bold")
           .fontSize(9.5)
           .fillColor("#000000")
           .text(`[${formatISTDateTime(l.createdAt)}]  Actor: ${l.actorId}  ->  ${l.action}`);
 
         if (l.targetType || l.details) {
           doc
-            .font("Helvetica")
+            .font("Times-Roman")
             .fontSize(8.5)
             .fillColor("#555555")
             .text(`Target: ${l.targetType || "—"}   |   Details: ${l.details || "—"}`);
@@ -480,13 +480,13 @@ export function buildSecurityLogsPDF(
       doc.on("error", (err: Error) => reject(err));
 
       doc
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(16)
         .text("MANAS HOSTEL — SECURITY & ACCESS LOGS");
 
       doc.moveDown(0.3);
       doc
-        .font("Helvetica")
+        .font("Times-Roman")
         .fontSize(9)
         .fillColor("#444444")
         .text(
@@ -501,26 +501,26 @@ export function buildSecurityLogsPDF(
 
       // Section 1: Recent Logins
       doc
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(12)
         .fillColor("#000000")
         .text("RECENT AUTHENTICATION ATTEMPTS");
       doc.moveDown(0.4);
 
       if (logins.length === 0) {
-        doc.font("Helvetica").fontSize(9).fillColor("#777777").text("No login attempts recorded.");
+        doc.font("Times-Roman").fontSize(9).fillColor("#777777").text("No login attempts recorded.");
       } else {
         logins.slice(0, 100).forEach((l) => {
           if (doc.y > 720) doc.addPage();
           doc
-            .font("Helvetica-Bold")
+            .font("Times-Bold")
             .fontSize(9)
             .fillColor("#000000")
             .text(
               `[${formatISTDateTime(l.attemptedAt)}]  ${l.identifier} (${l.userType.toUpperCase()}) — ${l.outcome.toUpperCase()}`
             );
           doc
-            .font("Helvetica")
+            .font("Times-Roman")
             .fontSize(8)
             .fillColor("#555555")
             .text(`IP: ${l.ipAddress}   |   Agent: ${(l.userAgent || "—").slice(0, 60)}`);
@@ -533,19 +533,19 @@ export function buildSecurityLogsPDF(
 
       // Section 2: Recent Submissions
       doc
-        .font("Helvetica-Bold")
+        .font("Times-Bold")
         .fontSize(12)
         .fillColor("#000000")
         .text("RECENT SUBMISSION ATTEMPTS");
       doc.moveDown(0.4);
 
       if (submissions.length === 0) {
-        doc.font("Helvetica").fontSize(9).fillColor("#777777").text("No submissions recorded.");
+        doc.font("Times-Roman").fontSize(9).fillColor("#777777").text("No submissions recorded.");
       } else {
         submissions.slice(0, 100).forEach((s) => {
           if (doc.y > 720) doc.addPage();
           doc
-            .font("Helvetica-Bold")
+            .font("Times-Bold")
             .fontSize(9)
             .fillColor("#000000")
             .text(
@@ -554,7 +554,7 @@ export function buildSecurityLogsPDF(
               }`
             );
           doc
-            .font("Helvetica")
+            .font("Times-Roman")
             .fontSize(8)
             .fillColor("#555555")
             .text(`IP: ${s.ipAddress}   |   Agent: ${(s.userAgent || "—").slice(0, 60)}`);

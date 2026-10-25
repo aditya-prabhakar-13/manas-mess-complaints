@@ -71,15 +71,15 @@ The **Manas Mess Complaint Portal** provides a frictionless table-side feedback 
 │    ZERO RECURRING   │   1-BIT MONOCHROME  │       ULTRA-LEAN PAYLOAD        │
 │      INFRA COST     │      AESTHETIC      │            (< 50 KB)            │
 │                     │                     │                                 │
-│ Runs entirely on    │ Strict black/white  │ Zero external CDNs, self-hosted │
-│ free-tier serverless│ terminal palette,   │ VT323 font (<18 KB), minimal JS,│
-│ (Vercel + Neon).    │ 0px border-radius,  │ instant load even on congested  │
-│ No Redis instance.  │ high-contrast text. │ 2G/3G dining hall networks.     │
+│ Runs entirely on    │ Strict black/white  │ Zero external CDNs, crisp       │
+│ free-tier serverless│ terminal palette,   │ Times New Roman font, minimal JS│
+│ (Vercel + Neon).    │ 0px border-radius,  │ instant load even on 2G/3G nets.│
+│ No Redis instance.  │ high-contrast text. │                                 │
 └─────────────────────┴─────────────────────┴─────────────────────────────────┘
 ```
 
 1. **Zero Recurring Infrastructure Cost**: Runs 100% on the free tiers of **Vercel** (Hobby) and **Neon Serverless PostgreSQL** (via HTTP pooling). Requires **no Redis**, **no external workers**, and **no paid third-party add-ons**. All rate limiting, lockouts, and counters reside directly in indexed PostgreSQL tables.
-2. **Strict 1-Bit Pixel Terminal Aesthetic**: Handcrafted retro terminal visual design adhering to pure `#000000`, `#ffffff`, and `#767676` (muted/disabled only), hard 2px borders, `0px` border-radius, high-contrast offset shadows (`3px 3px 0px #000`), and the iconic self-hosted **VT323** monospaced font.
+2. **Strict 1-Bit Pixel Terminal Aesthetic**: Handcrafted retro terminal visual design adhering to pure `#000000`, `#ffffff`, and `#767676` (muted/disabled only), hard 2px borders, `0px` border-radius, high-contrast offset shadows (`3px 3px 0px #000`), and classic **Times New Roman** serif typography.
 3. **Extreme Client-Side Performance (< 50 KB Budget)**: Critical student route assets (HTML + CSS + Form JS + Font) transfer in under **38.2 KB**, delivering instant interaction and perfect Lighthouse performance on weak dining hall mobile connections.
 4. **Data Immutability & Forensic Integrity**: Every complaint records an immutable snapshot of student details (name, course, academic year of study, block-room) at submission time. Historical records remain tamper-proof even when residents change rooms or update roster records.
 
@@ -614,7 +614,7 @@ All state-modifying requests (`POST`, `PUT`, `PATCH`, `DELETE`) are verified in 
 │ Border Width        │ 2px solid #000000                                     │
 │ Border Radius       │ 0px !important (Strict Sharp Pixel Corners)           │
 │ Box Offset Shadow   │ 3px 3px 0px #000000                                   │
-│ Primary Font        │ "VT323", monospace (Self-hosted WOFF2, 17.52 KB)       │
+│ Primary Font        │ "Times New Roman", Times, serif (Universal System Font)│
 │ Mobile Payload      │ 38.12 KB total transfer (strictly under 50 KB budget) │
 └─────────────────────┴───────────────────────────────────────────────────────┘
 ```
@@ -681,7 +681,7 @@ manas-mess-complaints/
 │   │   ├── login/                  # Boarder authentication page
 │   │   ├── smc/                    # SMC review feed & archive pages
 │   │   ├── globals.css             # 1-bit monochrome design tokens
-│   │   ├── layout.tsx              # Root HTML wrapper with VT323 font
+│   │   ├── layout.tsx              # Root HTML wrapper with Times New Roman typography
 │   │   └── page.tsx                # Boarder complaint submission form
 │   ├── db/
 │   │   ├── index.ts                # Neon Serverless PostgreSQL connection

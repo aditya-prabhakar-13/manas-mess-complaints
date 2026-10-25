@@ -1,0 +1,28 @@
+{
+  "name": "Manas Hostel Mess Complaint Portal",
+  "short_name": "Mess Complaints",
+  "description": "Submit and review mess food complaints for Manas Hostel, managed by the Services Managing Committee (SMC).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["food", "utilities"],
+  "lang": "en",
+  "dir": "ltr"
+}
