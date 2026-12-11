@@ -85,12 +85,19 @@ function sameSet(a: string[], b: string[]): boolean {
   return a.length === b.length && [...a].sort().join(",") === [...b].sort().join(",");
 }
 
+// The student, open-status and item reads run together in one Promise.all
+// (one DB round trip); the checks on their results keep the original order.
 const PLACE_ORDER_SEQUENCE = [
   "getVerifiedBoarderSession(",
-  "isActive",
-  "assertCanteenOpen(",
   "parseCartParams(",
+  "Promise.all(",
+  "getOrderingStudent(",
+  "assertCanteenOpen(",
   "loadCartItems(",
+  "isActive",
+  "!open.ok",
+  "!cart.ok",
+  "CART_EMPTY_MESSAGE",
   "priceCart(",
   "parseCheckoutForm(",
   "parseExpectedTotal(",
@@ -138,7 +145,7 @@ const placeBody = actionBodies.get("placeOrderAction") ?? "";
 const order = inStrictOrder(placeBody, PLACE_ORDER_SEQUENCE);
 assert(
   order.ok,
-  `placeOrderAction checks session+active → open → cart → items → phone/note → expectedTotal → insert → redirect${order.ok ? "" : ` (broken at ${order.at})`}`
+  `placeOrderAction checks session → parallel reads → active → open → cart → items → phone/note → expectedTotal → insert → redirect${order.ok ? "" : ` (broken at ${order.at})`}`
 );
 assert(placeBody.includes("revalidatePath("), "placeOrderAction revalidates paths");
 assert(

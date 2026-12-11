@@ -40,20 +40,28 @@ export async function placeOrderAction(
   // 1. Verified boarder session + active student (fresh roster row).
   const session = await getVerifiedBoarderSession();
   if (!session) return { error: ORDER_SESSION_EXPIRED };
-  const student = await getOrderingStudent(session.studentId);
+
+  // The student, open-status and item reads are independent: run them in one
+  // parallel round trip. The checks below still run in the same order.
+  const cart = parseCartParams(formData);
+  const cartIds = cart.ok ? cart.data.map((l) => l.menuItemId) : [];
+  const [student, open, items] = await Promise.all([
+    getOrderingStudent(session.studentId),
+    assertCanteenOpen(),
+    cartIds.length > 0 ? loadCartItems(cartIds) : Promise.resolve([]),
+  ]);
+
+  // 1b. Active student (fresh roster row).
   if (!student || !student.isActive) return { error: ORDER_ACCOUNT_INACTIVE };
 
   // 2. Canteen open.
-  const open = await assertCanteenOpen();
   if (!open.ok) return { error: open.error };
 
   // 3. Cart.
-  const cart = parseCartParams(formData);
   if (!cart.ok) return { error: cart.error };
   if (cart.data.length === 0) return { error: CART_EMPTY_MESSAGE };
 
   // 4. Items (priced from DB rows only).
-  const items = await loadCartItems(cart.data.map((l) => l.menuItemId));
   const priced = priceCart(cart.data, items);
   if (!priced.ok) return { error: priced.error };
 
