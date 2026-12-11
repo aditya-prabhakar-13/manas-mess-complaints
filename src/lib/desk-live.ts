@@ -89,7 +89,7 @@ export function highlightCss(freshIds: number[]): string {
   const cards = ids.map((id) => `[${ORDER_ID_ATTR}="${id}"]`);
   const tags = cards.map((sel) => `${sel} .${NEW_TAG_CLASS}`);
   return (
-    `${cards.join(",")}{outline:4px dashed var(--fg)!important;outline-offset:-6px}` +
+    `${cards.join(",")}{outline:4px dashed var(--color-accent)!important;outline-offset:-6px}` +
     `${tags.join(",")}{display:inline-block!important}`
   );
 }

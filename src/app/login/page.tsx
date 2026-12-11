@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getBoarderSession } from "@/lib/auth";
+import { TopBar } from "@/components/TopBar";
 import { LoginForm } from "./LoginForm";
 
 export default async function LoginPage() {
@@ -10,19 +11,21 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "480px" }}>
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">MESS COMPLAINT PORTAL</div>
+    <>
+      <TopBar area="Boarder portal" />
+      <main id="main" className="page">
+        <div className="wrap wrap-s">
+          <div className="page-head">
+            <div>
+              <h1>Log in</h1>
+              <p>Access restricted to registered boarders.</p>
+            </div>
+          </div>
+          <div className="card">
+            <LoginForm />
+          </div>
         </div>
-
-        <LoginForm />
-
-        <p style={{ marginTop: "20px", fontSize: "0.8rem", textAlign: "center", letterSpacing: "0.05em" }}>
-          ACCESS RESTRICTED TO REGISTERED BOARDERS
-        </p>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * Bundle Size & Asset Budget Performance Test Suite.
- * Validates NFR-01 (1-bit pixel aesthetic), NFR-02 (self-hosted VT323 font <20KB),
+ * Validates NFR-01 (tokenised design system), NFR-02 (self-hosted VT323 font <20KB),
  * and NFR-03 (boarder route payload transfer <50KB).
  * Run: npx tsx tests/bundle-performance.test.ts
  */
@@ -33,20 +33,20 @@ async function runTests() {
   assert(fontSizeBytes < 20 * 1024, `VT323 font is under 20 KB budget (<20,480 bytes, actual: ${fontKb} KB)`);
   assert(fontSizeBytes > 5 * 1024, "Font file contains non-trivial font glyph data (>5 KB)");
 
-  console.log("\n── 2. Strict 1-Bit Pixel Aesthetic (NFR-01) ───────────────────");
+  console.log("\n── 2. Tokenised Sticker Design System (NFR-01) ────────────────");
   const cssPath = path.join(process.cwd(), "src", "app", "globals.css");
   assert(fs.existsSync(cssPath), "Global CSS stylesheet exists");
 
   const cssContent = fs.readFileSync(cssPath, "utf8");
-  assert(cssContent.includes("--bg: #ffffff"), "Background token is pure #ffffff");
-  assert(cssContent.includes("--fg: #000000"), "Foreground token is pure #000000");
-  assert(cssContent.includes("--disabled: #767676"), "Disabled token is pure #767676");
+  for (const token of ["--color-paper:", "--color-ink:", "--color-accent:", "--font-display:", "--font-body:"]) {
+    assert(cssContent.includes(token), `Design token ${token} is declared in globals.css`);
+  }
   assert(!cssContent.includes("fonts.googleapis.com"), "Zero external Google Fonts imports");
   assert(!cssContent.includes("cdnjs.cloudflare.com"), "Zero third-party CDN stylesheet dependencies");
 
   const borderRadii = cssContent.match(/border-radius:\s*([^;]+);/g) || [];
-  const invalidRadii = borderRadii.filter((r) => !r.includes("0px") && !r.includes("0;"));
-  assert(invalidRadii.length === 0, "Strict 0px border-radius: zero non-zero border-radii in globals.css");
+  const invalidRadii = borderRadii.filter((r) => !/border-radius:\s*(0(px)?|var\(--radius-[a-z]+\))\s*;/.test(r));
+  assert(invalidRadii.length === 0, "Every border-radius in globals.css is 0 or a --radius-* token");
 
   console.log("\n── 3. Boarder Route Transfer Budget (<50 KB, NFR-03) ──────────");
   const formPagePath = path.join(process.cwd(), "src", "app", "feedback", "page.tsx");

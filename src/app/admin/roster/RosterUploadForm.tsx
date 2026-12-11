@@ -35,154 +35,121 @@ export function RosterUploadForm() {
   const hasFatalErrors = (previewState.errors?.length ?? 0) > 0;
 
   return (
-    <div className="card" style={{ padding: "16px 20px", marginBottom: "20px" }}>
-      <div
-        style={{
-          fontSize: "1rem",
-          fontWeight: "bold",
-          marginBottom: "10px",
-          paddingBottom: "8px",
-          borderBottom: "var(--border)",
-        }}
-      >
-        BULK ROSTER INGESTION (CSV / XLSX)
+    <div className="card">
+      <div className="card-head">
+        <h2>Bulk roster ingestion (CSV / XLSX)</h2>
       </div>
 
-      <p style={{ fontSize: "0.85rem", color: "#767676", marginBottom: "14px" }}>
-        Upload hostel student roster spreadsheet. Expected headers: Roll Number, Name, Block (A-D), Room, Course, Year of Joining. Missing students in new upload will be marked inactive (historical complaints are preserved).
-      </p>
-
-      {/* ── File Selection Form ────────────────────────────────────── */}
-      <form action={previewAction} style={{ marginBottom: "16px" }}>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-          <input
-            type="file"
-            name="rosterFile"
-            accept=".csv, .xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/csv"
-            required
-            style={{
-              padding: "6px 8px",
-              border: "var(--border)",
-              backgroundColor: "var(--bg)",
-              color: "var(--fg)",
-              fontSize: "0.85rem",
-              cursor: "pointer",
-            }}
-          />
-
-          <button
-            type="submit"
-            className="btn btn-outline"
-            disabled={isPreviewing}
-            style={{ width: "auto", minHeight: "36px", padding: "6px 14px", fontSize: "0.85rem" }}
-          >
-            {isPreviewing ? "PARSING FILE..." : "INSPECT & PREVIEW"}
-          </button>
-        </div>
-      </form>
-
-      {/* ── Preview Result & Delta Summary ────────────────────────── */}
-      {previewState.error && (
-        <div className="alert alert-error" style={{ marginBottom: "12px" }}>
-          {previewState.error}
-        </div>
-      )}
-
-      {previewState.errors && previewState.errors.length > 0 && (
-        <div
-          className="alert alert-error"
-          style={{ marginBottom: "12px", maxHeight: "160px", overflowY: "auto" }}
-        >
-          <strong>VALIDATION ERRORS FOUND ({previewState.errors.length}):</strong>
-          <ul style={{ margin: "6px 0 0 16px", padding: 0 }}>
-            {previewState.errors.map((e, idx) => (
-              <li key={idx} style={{ fontSize: "0.85rem" }}>{e}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {previewState.warnings && previewState.warnings.length > 0 && (
-        <div
-          className="alert"
-          style={{
-            marginBottom: "12px",
-            border: "1px solid #767676",
-            maxHeight: "120px",
-            overflowY: "auto",
-          }}
-        >
-          <strong>WARNINGS ({previewState.warnings.length}):</strong>
-          <ul style={{ margin: "6px 0 0 16px", padding: 0 }}>
-            {previewState.warnings.map((w, idx) => (
-              <li key={idx} style={{ fontSize: "0.85rem", color: "#767676" }}>{w}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {previewState.delta && (
-        <div
-          style={{
-            border: "var(--border)",
-            padding: "12px 16px",
-            backgroundColor: "#0d0d0d",
-            marginBottom: "14px",
-          }}
-        >
-          <div style={{ fontSize: "0.9rem", fontWeight: "bold", marginBottom: "8px" }}>
-            ROSTER DELTA BREAKDOWN:
+      <div className="stack">
+        {/* File selection */}
+        <form action={previewAction} className="form">
+          <div className="field">
+            <label htmlFor="roster-file">Roster spreadsheet</label>
+            <input
+              id="roster-file"
+              type="file"
+              name="rosterFile"
+              accept=".csv, .xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/csv"
+              required
+            />
+            <p className="hint">
+              Upload hostel student roster spreadsheet. Expected headers: Roll Number, Name, Block (A-D), Room, Course, Year of Joining. Missing students in new upload will be marked inactive (historical complaints are preserved).
+            </p>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              gap: "12px",
-              flexWrap: "wrap",
-              fontSize: "0.85rem",
-              marginBottom: "12px",
-            }}
-          >
-            <span style={{ border: "1px solid var(--fg)", padding: "2px 8px" }}>
-              + {previewState.delta.toInsertCount} NEW
-            </span>
-            <span style={{ border: "1px solid var(--fg)", padding: "2px 8px" }}>
-              ~ {previewState.delta.toUpdateCount} TO UPDATE
-            </span>
-            <span style={{ border: "1px solid #767676", color: "#767676", padding: "2px 8px" }}>
-              - {previewState.delta.toDeactivateCount} TO DEACTIVATE
-            </span>
-            <span style={{ color: "#767676", padding: "2px 8px" }}>
-              = {previewState.delta.unchangedCount} UNCHANGED
-            </span>
-          </div>
-
-          {hasFatalErrors ? (
-            <div style={{ color: "#767676", fontSize: "0.85rem" }}>
-              [COMMIT BLOCKED: Resolve validation errors in spreadsheet before applying.]
-            </div>
-          ) : (
+          <div className="actions">
             <button
-              type="button"
-              onClick={handleCommit}
-              disabled={isCommitting}
-              className="btn"
-              style={{ width: "auto", minHeight: "38px", padding: "6px 20px" }}
+              type="submit"
+              className={previewState.delta ? "btn" : "btn btn-primary"}
+              disabled={isPreviewing}
             >
-              {isCommitting ? "COMMITTING CHANGES..." : "✓ CONFIRM & COMMIT ROSTER UPDATE"}
+              {isPreviewing ? "Parsing file..." : "Inspect & preview"}
             </button>
-          )}
-        </div>
-      )}
+          </div>
+        </form>
 
-      {commitResult && (
-        <div
-          className={commitResult.success ? "alert alert-success" : "alert alert-error"}
-          style={{ marginTop: "12px" }}
-        >
-          {commitResult.message || commitResult.error}
-        </div>
-      )}
+        {/* Preview result and delta summary */}
+        {previewState.error && (
+          <div className="alert alert-error">{previewState.error}</div>
+        )}
+
+        {previewState.errors && previewState.errors.length > 0 && (
+          <div
+            className="alert alert-error"
+            style={{ maxHeight: "40vh", overflowY: "auto" }}
+          >
+            <strong>Validation errors found ({previewState.errors.length})</strong>
+            <ul className="small">
+              {previewState.errors.map((e, idx) => (
+                <li key={idx}>{e}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {previewState.warnings && previewState.warnings.length > 0 && (
+          <div
+            className="alert"
+            style={{ maxHeight: "30vh", overflowY: "auto" }}
+          >
+            <strong>Warnings ({previewState.warnings.length})</strong>
+            <ul className="small muted">
+              {previewState.warnings.map((w, idx) => (
+                <li key={idx}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {previewState.delta && (
+          <div className="panel stack">
+            <h3>Roster delta breakdown</h3>
+
+            <dl className="stats">
+              <div className="stat">
+                <dt>New</dt>
+                <dd>{previewState.delta.toInsertCount}</dd>
+              </div>
+              <div className="stat">
+                <dt>To update</dt>
+                <dd>{previewState.delta.toUpdateCount}</dd>
+              </div>
+              <div className="stat">
+                <dt>To deactivate</dt>
+                <dd>{previewState.delta.toDeactivateCount}</dd>
+              </div>
+              <div className="stat">
+                <dt>Unchanged</dt>
+                <dd>{previewState.delta.unchangedCount}</dd>
+              </div>
+            </dl>
+
+            {hasFatalErrors ? (
+              <div className="alert">
+                <strong>Commit blocked.</strong>
+                Resolve validation errors in spreadsheet before applying.
+              </div>
+            ) : (
+              <div className="actions">
+                <button
+                  type="button"
+                  onClick={handleCommit}
+                  disabled={isCommitting}
+                  className="btn btn-primary"
+                >
+                  {isCommitting ? "Committing changes..." : "Confirm & commit roster update"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {commitResult && (
+          <div className={commitResult.success ? "alert alert-success" : "alert alert-error"}>
+            {commitResult.message || commitResult.error}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

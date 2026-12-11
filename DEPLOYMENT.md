@@ -7,7 +7,7 @@
 The **Manas Hostel Portal** (Mess Feedback + Canteen Ordering) is engineered for high performance, zero-cost serverless hosting, and resilience:
 - **Frontend & Server Actions**: Next.js 15 (App Router, React 19, TypeScript) hosted on **Vercel Hobby Tier** (Zero Cost).
 - **Database**: Serverless PostgreSQL hosted on **Neon Free Tier** (Zero Redis, Zero Paid Addons).
-- **Design System**: Strict 1-bit pixel terminal aesthetic (`#000000`, `#ffffff`, `#767676`, `0px` border-radius, VT323 self-hosted font < 20 KB, critical payload < 50 KB).
+- **Design System**: Sticker (see `DESIGN.md`): tokenised palette and radii in `src/app/globals.css`, system faces only, critical payload < 50 KB.
 - **Document Engine**: Pure JavaScript in-process generation using SheetJS (`xlsx`), PDFKit (`pdfkit`), and pure vector SVG (`qrcode`) with zero headless Chromium dependencies.
 - **Timezone**: Strict `Asia/Kolkata` (IST) clock engine with midnight boundary calculations and query-time archival rollover.
 
@@ -128,7 +128,7 @@ These are the **7** production variables. v2.0 adds no new production variable. 
 - Go to `/admin/qr`.
 - (Optional) Enter a table number (e.g. `12`) or leave blank for a generic standee.
 - Click **PRINT QR STANDEE**.
-- The page renders a high-contrast 1-bit A4 card with centered SVG vector QR code. Print and place on dining tables.
+- The page renders a high-contrast A4 card with centered SVG vector QR code. Print and place on dining tables.
 
 ### 6. Canteen Ordering (v2.0)
 - Create canteen staff accounts, add the menu and toggle the canteen Open at `/admin/canteen`. The full steps are in §6.5 below.
@@ -196,7 +196,7 @@ v2.0 adds canteen ordering next to the existing mess feedback module. Every v2.0
 - Staff log in at `/canteen/login` and work from `/canteen/desk`; past orders are at `/canteen/history` and the menu at `/canteen/menu`.
 - The desk refreshes about every **15 seconds** while the tab is visible and highlights new orders.
 - Click **ENABLE SOUND** to hear the new-order beep. Browsers block audio until a click, so click it **again after every full page reload**.
-- Orders are **Pay on Delivery** only. There is no SMS or notification; staff verify an order by tapping **CALL CUSTOMER** before accepting it.
+- Orders are **Pay on Delivery** only. There is no SMS or notification; staff verify an order by tapping **Call customer** before accepting it.
 - The queue shows the oldest **200** open orders; if more are waiting, the desk shows a notice. Work through the queue to see the rest.
 - Order flow: Placed → Accepted → Delivered. Staff can Reject with a reason; students can Cancel only while the order is Placed.
 

@@ -20,112 +20,68 @@ export function CreateSmcModal() {
   }
 
   return (
-    <div style={{ marginBottom: "16px" }}>
+    <>
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="btn"
-        style={{ width: "auto", minHeight: "38px", padding: "6px 16px" }}
+        className="btn btn-primary"
       >
-        + PROVISION NEW SMC MEMBER
+        Provision new SMC member
       </button>
 
       {isOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.8)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 100,
-            padding: "16px",
-          }}
-        >
+        <div className="scrim">
           <div
-            className="card"
-            style={{
-              maxWidth: "460px",
-              width: "100%",
-              padding: "20px",
-              backgroundColor: "var(--bg)",
-              boxShadow: "0 0 0 4px var(--fg)",
-            }}
+            className="dialog card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-smc-title"
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                borderBottom: "var(--border)",
-                paddingBottom: "10px",
-                marginBottom: "16px",
-              }}
-            >
-              <strong style={{ fontSize: "1rem" }}>
-                PROVISION SMC ACCOUNT
-              </strong>
+            <div className="card-head">
+              <h2 id="create-smc-title">Provision SMC account</h2>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="btn btn-outline"
-                style={{ width: "auto", minHeight: "28px", padding: "2px 8px" }}
+                className="btn btn-quiet btn-sm"
               >
-                ✕
+                Close
               </button>
             </div>
 
             {state.success && state.generatedPassword ? (
-              <div
-                style={{
-                  border: "2px solid var(--fg)",
-                  padding: "16px",
-                  backgroundColor: "#0d0d0d",
-                  marginBottom: "16px",
-                }}
-              >
-                <div style={{ fontSize: "0.85rem", color: "#767676", marginBottom: "6px" }}>
-                  ACCOUNT CREATED: <strong>{state.rollNumber}</strong>
+              <div className="stack">
+                <div className="alert stack" role="status">
+                  <p>
+                    <strong>Copy this password now.</strong>
+                    It is hashed and will never be shown again.
+                  </p>
+                  <dl className="kv">
+                    <div>
+                      <dt>Account created</dt>
+                      <dd>{state.rollNumber}</dd>
+                    </div>
+                    <div>
+                      <dt>One-time temporary password</dt>
+                      <dd className="mono big">
+                        {state.generatedPassword}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
-                <div style={{ fontSize: "0.85rem", marginBottom: "8px" }}>
-                  ONE-TIME TEMPORARY PASSWORD:
-                </div>
-                <div
-                  style={{
-                    fontSize: "1.4rem",
-                    fontWeight: "bold",
-                    letterSpacing: "0.1em",
-                    padding: "8px 12px",
-                    border: "1px dashed var(--fg)",
-                    marginBottom: "12px",
-                    wordBreak: "break-all",
-                  }}
-                >
-                  {state.generatedPassword}
-                </div>
-                <p style={{ fontSize: "0.8rem", color: "#ff4444", marginBottom: "12px" }}>
-                  ⚠️ COPY THIS PASSWORD NOW. It is hashed and will never be shown again.
-                </p>
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div className="actions">
                   <button
                     type="button"
                     onClick={() => handleCopy(state.generatedPassword!)}
-                    className="btn btn-outline"
-                    style={{ width: "auto", padding: "4px 12px", fontSize: "0.85rem" }}
+                    className="btn btn-primary"
                   >
-                    {copied ? "COPIED!" : "COPY PASSWORD"}
+                    {copied ? "Copied!" : "Copy password"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
                     className="btn"
-                    style={{ width: "auto", padding: "4px 12px", fontSize: "0.85rem" }}
                   >
-                    DONE
+                    Done
                   </button>
                 </div>
               </div>
@@ -134,7 +90,7 @@ export function CreateSmcModal() {
                 {state.error && <div className="alert alert-error">{state.error}</div>}
 
                 <div className="field">
-                  <label htmlFor="smc-roll">MEMBER ROLL NUMBER</label>
+                  <label htmlFor="smc-roll">Member roll number</label>
                   <input
                     id="smc-roll"
                     name="rollNumber"
@@ -142,27 +98,23 @@ export function CreateSmcModal() {
                     required
                     placeholder="e.g. 240101001 or SMC2026"
                   />
-                  <span style={{ fontSize: "0.8rem", color: "#767676" }}>
-                    A secure 10-character password will be auto-generated.
-                  </span>
+                  <p className="hint">A secure 10-character password will be auto-generated.</p>
                 </div>
 
-                <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
+                <div className="actions">
                   <button
                     type="submit"
-                    className="btn"
+                    className="btn btn-primary"
                     disabled={isPending}
-                    style={{ minHeight: "38px" }}
                   >
-                    {isPending ? "GENERATING..." : "GENERATE ACCOUNT"}
+                    {isPending ? "Generating..." : "Generate account"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="btn btn-outline"
-                    style={{ width: "auto", minHeight: "38px", padding: "6px 16px" }}
+                    className="btn"
                   >
-                    CANCEL
+                    Cancel
                   </button>
                 </div>
               </form>
@@ -170,6 +122,6 @@ export function CreateSmcModal() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

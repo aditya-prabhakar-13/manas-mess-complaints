@@ -19,12 +19,6 @@ import { CanteenManageList } from "./CanteenManageList";
 
 export const dynamic = "force-dynamic";
 
-const sectionHeadingStyle = {
-  fontSize: "1.1rem",
-  marginBottom: "12px",
-  letterSpacing: "0.05em",
-} as const;
-
 export default async function AdminCanteenPage() {
   // Role-verified guard (NFR-08): a non-admin token in the admin cookie is rejected.
   const session = await getVerifiedAdminSession();
@@ -39,54 +33,46 @@ export default async function AdminCanteenPage() {
   ]);
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "800px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION — CANTEEN</div>
+    <>
+      <AdminNav currentPath="/admin/canteen" session={session} />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <div>
+              <h1>Canteen</h1>
+            </div>
+            <div className="actions">
+              <CreateCanteenModal />
+            </div>
+          </div>
+
+          <div className="stack-l">
+            {/* Canteen staff accounts */}
+            <section aria-labelledby="canteen-staff-heading" className="stack">
+              <h2 id="canteen-staff-heading">Canteen staff accounts</h2>
+              <CanteenManageList users={allCanteenUsers} />
+            </section>
+
+            {/* Canteen status (admin-guarded, audit-logged) */}
+            <section aria-label="Canteen status" className="stack">
+              <CanteenStatusToggle {...status} action={adminSetCanteenOpenAction} />
+            </section>
+
+            {/* Menu (admin-guarded, audit-logged) */}
+            <section aria-label="Menu" className="stack">
+              <MenuEditor
+                items={menu}
+                actions={{
+                  create: adminCreateMenuItemAction,
+                  update: adminUpdateMenuItemAction,
+                  setStock: adminSetMenuItemStockAction,
+                  setHidden: adminSetMenuItemHiddenAction,
+                }}
+              />
+            </section>
+          </div>
         </div>
-
-        {/* ── Navigation ──────────────────────────────────────────── */}
-        <AdminNav currentPath="/admin/canteen" session={session} />
-
-        {/* ── Canteen Staff Accounts ───────────────────────────────── */}
-        <section aria-labelledby="canteen-staff-heading" style={{ marginBottom: "24px" }}>
-          <h2 id="canteen-staff-heading" style={sectionHeadingStyle}>
-            CANTEEN STAFF ACCOUNTS
-          </h2>
-
-          {/* ── Provisioning Action ─────────────────────────────────── */}
-          <CreateCanteenModal />
-
-          {/* ── Accounts List ───────────────────────────────────────── */}
-          <CanteenManageList users={allCanteenUsers} />
-        </section>
-
-        {/* ── Canteen Status (admin-guarded, audit-logged) ─────────── */}
-        <section aria-labelledby="canteen-status-heading" style={{ marginBottom: "24px" }}>
-          <h2 id="canteen-status-heading" style={sectionHeadingStyle}>
-            CANTEEN STATUS
-          </h2>
-          <CanteenStatusToggle {...status} action={adminSetCanteenOpenAction} />
-        </section>
-
-        {/* ── Menu (admin-guarded, audit-logged) ──────────────────── */}
-        <section aria-labelledby="canteen-menu-heading" style={{ marginBottom: "24px" }}>
-          <h2 id="canteen-menu-heading" style={sectionHeadingStyle}>
-            MENU
-          </h2>
-          <MenuEditor
-            items={menu}
-            actions={{
-              create: adminCreateMenuItemAction,
-              update: adminUpdateMenuItemAction,
-              setStock: adminSetMenuItemStockAction,
-              setHidden: adminSetMenuItemHiddenAction,
-            }}
-          />
-        </section>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

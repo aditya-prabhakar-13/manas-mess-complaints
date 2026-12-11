@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCanteenSession } from "@/lib/auth";
+import { TopBar } from "@/components/TopBar";
 import { CanteenLoginForm } from "./CanteenLoginForm";
 
 export const dynamic = "force-dynamic";
@@ -12,41 +13,30 @@ export default async function CanteenLoginPage() {
   }
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "460px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">CANTEEN STAFF LOGIN</div>
-        </div>
-
-        {/* ── Login Card ──────────────────────────────────────────── */}
-        <div className="card">
-          <div className="card-header">
-            <span>CANTEEN STAFF ACCESS</span>
+    <>
+      <TopBar area="Canteen desk" />
+      <main id="main" className="page">
+        <div className="wrap wrap-s">
+          <div className="page-head">
+            <div>
+              <h1>Canteen staff login</h1>
+              <p>Canteen staff access.</p>
+            </div>
           </div>
 
-          <CanteenLoginForm />
-        </div>
+          <div className="stack">
+            <div className="card">
+              <CanteenLoginForm />
+            </div>
 
-        <div
-          style={{
-            textAlign: "center",
-            marginTop: "16px",
-            fontSize: "0.85rem",
-          }}
-        >
-          <Link
-            href="/"
-            style={{
-              color: "#767676",
-              textDecoration: "none",
-            }}
-          >
-            ← Boarder Home
-          </Link>
+            <p className="small">
+              <Link href="/" className="muted">
+                Boarder home
+              </Link>
+            </p>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

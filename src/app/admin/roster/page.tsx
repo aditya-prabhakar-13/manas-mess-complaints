@@ -21,23 +21,25 @@ export default async function AdminRosterPage() {
     .orderBy(asc(students.block), asc(students.roomNumber));
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "900px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION — ROSTER MANAGEMENT</div>
+    <>
+      <AdminNav currentPath="/admin/roster" session={session} />
+      <main id="main" className="page">
+        <div className="wrap">
+          <div className="page-head">
+            <div>
+              <h1>Roster management</h1>
+            </div>
+          </div>
+
+          <div className="stack-l">
+            {/* Bulk upload and preview */}
+            <RosterUploadForm />
+
+            {/* Student list */}
+            <StudentListTable students={allStudents} />
+          </div>
         </div>
-
-        {/* ── Navigation ──────────────────────────────────────────── */}
-        <AdminNav currentPath="/admin/roster" session={session} />
-
-        {/* ── Bulk Upload & Preview ───────────────────────────────── */}
-        <RosterUploadForm />
-
-        {/* ── Student List Table ──────────────────────────────────── */}
-        <StudentListTable students={allStudents} />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

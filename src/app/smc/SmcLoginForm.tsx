@@ -15,15 +15,13 @@ export function SmcLoginForm() {
     <form action={action} className="form">
       {state.error && (
         <div className="alert alert-error" role="alert">
-          <div style={{ fontWeight: "bold", marginBottom: "4px" }}>
-            [LOGIN ERROR]
-          </div>
-          <div>{state.error}</div>
+          <strong>Login error</strong>
+          <span>{state.error}</span>
         </div>
       )}
 
       <div className="field">
-        <label htmlFor="smc-roll">ROLL NUMBER</label>
+        <label htmlFor="smc-roll">Roll number</label>
         <input
           id="smc-roll"
           type="text"
@@ -35,7 +33,7 @@ export function SmcLoginForm() {
       </div>
 
       <div className="field">
-        <label htmlFor="smc-password">PASSWORD</label>
+        <label htmlFor="smc-password">Password</label>
         <input
           id="smc-password"
           type="password"
@@ -48,11 +46,11 @@ export function SmcLoginForm() {
 
       <button
         type="submit"
-        className="btn"
+        className="btn btn-primary btn-block"
         disabled={isPending}
-        style={{ minHeight: "48px", marginTop: "8px" }}
+        aria-busy={isPending}
       >
-        {isPending ? "AUTHENTICATING..." : "SMC LOGIN"}
+        {isPending ? "Authenticating..." : "SMC login"}
       </button>
     </form>
   );

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getAdminSession } from "@/lib/auth";
+import { TopBar } from "@/components/TopBar";
 import { AdminLoginForm } from "./AdminLoginForm";
 
 export const dynamic = "force-dynamic";
@@ -12,53 +13,33 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <main className="page">
-      <div className="container">
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION PORTAL</div>
-        </div>
-
-        <div className="card">
-          <div
-            style={{
-              fontSize: "0.95rem",
-              marginBottom: "16px",
-              paddingBottom: "8px",
-              borderBottom: "var(--border)",
-              fontWeight: "bold",
-            }}
-          >
-            ADMINISTRATOR ACCESS
+    <>
+      <TopBar area="Admin" home="/admin" />
+      <main id="main" className="page">
+        <div className="wrap wrap-s">
+          <div className="page-head">
+            <div>
+              <h1>Administrator access</h1>
+              <p>Administration portal</p>
+            </div>
           </div>
 
-          <AdminLoginForm />
+          <div className="card">
+            <AdminLoginForm />
 
-          <div
-            style={{
-              marginTop: "20px",
-              paddingTop: "12px",
-              borderTop: "var(--border)",
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "0.85rem",
-            }}
-          >
-            <Link
-              href="/"
-              style={{ color: "#767676", textDecoration: "underline" }}
-            >
-              ← Boarder Home
-            </Link>
-            <Link
-              href="/smc"
-              style={{ color: "#767676", textDecoration: "underline" }}
-            >
-              SMC Portal →
-            </Link>
+            <hr className="rule" />
+
+            <div className="row between small">
+              <Link href="/" className="muted">
+                Boarder home
+              </Link>
+              <Link href="/smc" className="muted">
+                SMC portal
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

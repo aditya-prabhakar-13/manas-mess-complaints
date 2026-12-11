@@ -10,6 +10,7 @@ import {
 } from "@/db/schema";
 import { desc, gt } from "drizzle-orm";
 import { formatISTDateTime } from "@/lib/date-utils";
+import { MEAL_LABELS } from "@/lib/complaint-limits";
 import { AdminNav } from "../AdminNav";
 import { clearLockoutAction } from "@/actions/lockout-actions";
 
@@ -22,11 +23,22 @@ interface AdminLogsPageProps {
 }
 
 const TABS = [
-  { id: "lockouts", label: "ACTIVE LOCKOUTS" },
-  { id: "logins", label: "LOGIN ATTEMPTS" },
-  { id: "submissions", label: "SUBMISSION LOGS" },
-  { id: "audit", label: "AUDIT TRAIL" },
+  { id: "lockouts", label: "Active lockouts" },
+  { id: "logins", label: "Login attempts" },
+  { id: "submissions", label: "Submission logs" },
+  { id: "audit", label: "Audit trail" },
 ];
+
+const KEY_TYPE_LABELS: Record<string, string> = {
+  roll_number: "Roll number",
+  ip: "IP",
+};
+
+const USER_TYPE_LABELS: Record<string, string> = {
+  boarder: "Boarder",
+  smc: "SMC",
+  admin: "Admin",
+};
 
 export default async function AdminLogsPage({ searchParams }: AdminLogsPageProps) {
   const session = await getAdminSession();
@@ -75,328 +87,213 @@ export default async function AdminLogsPage({ searchParams }: AdminLogsPageProps
       : [];
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "880px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION — LOGS & LOCKOUTS</div>
-        </div>
+    <>
+      <AdminNav currentPath="/admin/logs" session={session} />
+      <main id="main" className="page">
+        <div className="wrap">
+          <div className="page-head">
+            <h1>Logs &amp; lockouts</h1>
+          </div>
 
-        {/* ── Navigation ──────────────────────────────────────────── */}
-        <AdminNav currentPath="/admin/logs" session={session} />
-
-        {/* ── Tab Bar ─────────────────────────────────────────────── */}
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-            flexWrap: "wrap",
-            marginBottom: "16px",
-          }}
-        >
-          {TABS.map((t) => {
-            const isActive = currentTab === t.id;
-            return (
-              <Link
-                key={t.id}
-                href={`/admin/logs?tab=${t.id}`}
-                className="btn btn-outline"
-                style={{
-                  padding: "6px 14px",
-                  fontSize: "0.85rem",
-                  width: "auto",
-                  minHeight: "34px",
-                  textDecoration: "none",
-                  backgroundColor: isActive ? "var(--fg)" : "var(--bg)",
-                  color: isActive ? "var(--bg)" : "var(--fg)",
-                }}
-              >
-                {t.label}
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* ── Tab Content: Active Lockouts ────────────────────────── */}
-        {currentTab === "lockouts" && (
-          <div className="card" style={{ padding: "16px 20px" }}>
-            <div
-              style={{
-                fontSize: "1rem",
-                fontWeight: "bold",
-                marginBottom: "12px",
-                paddingBottom: "8px",
-                borderBottom: "var(--border)",
-              }}
-            >
-              ACTIVE SECURITY LOCKOUTS ({activeLockouts.length})
+          <div className="stack-l">
+            <div className="row">
+              {TABS.map((t) => {
+                const isActive = currentTab === t.id;
+                return (
+                  <Link
+                    key={t.id}
+                    href={`/admin/logs?tab=${t.id}`}
+                    className={isActive ? "btn btn-sm btn-ink" : "btn btn-sm"}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {t.label}
+                  </Link>
+                );
+              })}
             </div>
 
-            {activeLockouts.length === 0 ? (
-              <div style={{ padding: "30px 0", textAlign: "center", color: "#767676" }}>
-                [NO ACTIVE IP OR ROLL NUMBER LOCKOUTS]
-              </div>
-            ) : (
-              <div style={{ overflowX: "auto" }}>
-                <table
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  <thead>
-                    <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                      <th style={{ padding: "8px 6px" }}>TYPE</th>
-                      <th style={{ padding: "8px 6px" }}>TARGET VALUE</th>
-                      <th style={{ padding: "8px 6px" }}>LOCKED UNTIL (IST)</th>
-                      <th style={{ padding: "8px 6px" }}>REASON</th>
-                      <th style={{ padding: "8px 6px", textAlign: "right" }}>ACTION</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {activeLockouts.map((l) => (
-                      <tr key={l.id} style={{ borderBottom: "1px solid #222222" }}>
-                        <td style={{ padding: "8px 6px" }}>
-                          <span
-                            style={{
-                              border: "1px solid currentColor",
-                              padding: "1px 6px",
-                              fontSize: "0.75rem",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            {l.keyType.toUpperCase()}
-                          </span>
-                        </td>
-                        <td style={{ padding: "8px 6px" }}>
-                          <strong>{l.keyValue}</strong>
-                        </td>
-                        <td style={{ padding: "8px 6px" }}>
-                          {formatISTDateTime(l.lockedUntil)}
-                        </td>
-                        <td style={{ padding: "8px 6px", color: "#767676" }}>
-                          {l.reason}
-                        </td>
-                        <td style={{ padding: "8px 6px", textAlign: "right" }}>
-                          <form action={clearLockoutAction} style={{ display: "inline" }}>
-                            <input type="hidden" name="lockoutId" value={l.id} />
-                            <button
-                              type="submit"
-                              className="btn btn-outline"
-                              style={{
-                                minHeight: "26px",
-                                padding: "2px 8px",
-                                fontSize: "0.75rem",
-                                width: "auto",
-                              }}
-                            >
-                              CLEAR LOCKOUT
-                            </button>
-                          </form>
-                        </td>
+            {currentTab === "lockouts" && (
+              <section className="card">
+                <div className="card-head">
+                  <h2>Active security lockouts</h2>
+                  <span className="tag tag-lime">{activeLockouts.length}</span>
+                </div>
+
+                {activeLockouts.length === 0 ? (
+                  <div className="empty">No active IP or roll number lockouts.</div>
+                ) : (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Target value</th>
+                          <th>Locked until (IST)</th>
+                          <th>Reason</th>
+                          <th className="right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activeLockouts.map((l) => (
+                          <tr key={l.id}>
+                            <td>
+                              <span className="tag">{KEY_TYPE_LABELS[l.keyType] ?? l.keyType}</span>
+                            </td>
+                            <td>
+                              <strong>{l.keyValue}</strong>
+                            </td>
+                            <td className="nowrap">{formatISTDateTime(l.lockedUntil)}</td>
+                            <td className="muted">{l.reason}</td>
+                            <td className="right">
+                              <form action={clearLockoutAction}>
+                                <input type="hidden" name="lockoutId" value={l.id} />
+                                <button type="submit" className="btn btn-sm">
+                                  Clear lockout
+                                </button>
+                              </form>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {currentTab === "logins" && (
+              <section className="card">
+                <div className="card-head">
+                  <h2>Latest 50 login attempts</h2>
+                </div>
+
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Time (IST)</th>
+                        <th>User type</th>
+                        <th>Identifier</th>
+                        <th>IP address</th>
+                        <th>Outcome</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {recentLogins.map((lg) => (
+                        <tr key={lg.id}>
+                          <td className="muted nowrap">{formatISTDateTime(lg.attemptedAt)}</td>
+                          <td>{USER_TYPE_LABELS[lg.userType] ?? lg.userType}</td>
+                          <td>
+                            <strong>{lg.identifier}</strong>
+                          </td>
+                          <td className="mono">{lg.ipAddress}</td>
+                          <td>
+                            {lg.outcome === "success" ? (
+                              <span className="tag tag-lime">Success</span>
+                            ) : lg.outcome === "lockout" ? (
+                              <span className="tag tag-error">Locked out</span>
+                            ) : (
+                              <span className="tag">Failed</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {currentTab === "submissions" && (
+              <section className="card">
+                <div className="card-head">
+                  <h2>Latest 50 complaint submission attempts</h2>
+                </div>
+
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Time (IST)</th>
+                        <th>Roll no</th>
+                        <th>Meal</th>
+                        <th>IP address</th>
+                        <th>Outcome</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentSubmissions.map((s) => (
+                        <tr key={s.id}>
+                          <td className="muted nowrap">{formatISTDateTime(s.attemptedAt)}</td>
+                          <td>
+                            <strong>{s.rollNumber}</strong>
+                          </td>
+                          <td>
+                            {s.meal ? (MEAL_LABELS[s.meal] ?? s.meal) : <span className="muted">None</span>}
+                          </td>
+                          <td className="mono">{s.ipAddress}</td>
+                          <td>
+                            {s.outcome === "success" ? (
+                              <span className="tag tag-lime">Success</span>
+                            ) : (
+                              <span className="tag mono">{s.outcome}</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {currentTab === "audit" && (
+              <section className="card">
+                <div className="card-head">
+                  <h2>Latest 50 administrative audit actions</h2>
+                </div>
+
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Time (IST)</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentAudit.map((a) => (
+                        <tr key={a.id}>
+                          <td className="muted nowrap">{formatISTDateTime(a.createdAt)}</td>
+                          <td>
+                            <strong>{a.actorId}</strong>
+                          </td>
+                          <td>
+                            <span className="tag mono">{a.action}</span>
+                          </td>
+                          <td>
+                            {a.targetType ? (
+                              `${a.targetType} #${a.targetId || ""}`
+                            ) : (
+                              <span className="muted">None</span>
+                            )}
+                          </td>
+                          <td className="muted small" style={{ overflowWrap: "anywhere" }}>
+                            {a.details || "None"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             )}
           </div>
-        )}
-
-        {/* ── Tab Content: Login Attempts ─────────────────────────── */}
-        {currentTab === "logins" && (
-          <div className="card" style={{ padding: "16px 20px" }}>
-            <div
-              style={{
-                fontSize: "1rem",
-                fontWeight: "bold",
-                marginBottom: "12px",
-                paddingBottom: "8px",
-                borderBottom: "var(--border)",
-              }}
-            >
-              LATEST 50 LOGIN ATTEMPTS
-            </div>
-
-            <div style={{ overflowX: "auto" }}>
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: "0.85rem",
-                }}
-              >
-                <thead>
-                  <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                    <th style={{ padding: "8px 6px" }}>TIME (IST)</th>
-                    <th style={{ padding: "8px 6px" }}>USER TYPE</th>
-                    <th style={{ padding: "8px 6px" }}>IDENTIFIER</th>
-                    <th style={{ padding: "8px 6px" }}>IP ADDRESS</th>
-                    <th style={{ padding: "8px 6px" }}>OUTCOME</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentLogins.map((lg) => (
-                    <tr key={lg.id} style={{ borderBottom: "1px solid #222222" }}>
-                      <td style={{ padding: "8px 6px", color: "#767676" }}>
-                        {formatISTDateTime(lg.attemptedAt)}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {lg.userType.toUpperCase()}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        <strong>{lg.identifier}</strong>
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {lg.ipAddress}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {lg.outcome === "success" ? (
-                          <span style={{ color: "var(--fg)" }}>[SUCCESS]</span>
-                        ) : lg.outcome === "lockout" ? (
-                          <span style={{ color: "#ff4444" }}>[LOCKED OUT]</span>
-                        ) : (
-                          <span style={{ color: "#767676" }}>[FAILED]</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* ── Tab Content: Submission Logs ────────────────────────── */}
-        {currentTab === "submissions" && (
-          <div className="card" style={{ padding: "16px 20px" }}>
-            <div
-              style={{
-                fontSize: "1rem",
-                fontWeight: "bold",
-                marginBottom: "12px",
-                paddingBottom: "8px",
-                borderBottom: "var(--border)",
-              }}
-            >
-              LATEST 50 COMPLAINT SUBMISSION ATTEMPTS
-            </div>
-
-            <div style={{ overflowX: "auto" }}>
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: "0.85rem",
-                }}
-              >
-                <thead>
-                  <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                    <th style={{ padding: "8px 6px" }}>TIME (IST)</th>
-                    <th style={{ padding: "8px 6px" }}>ROLL NO</th>
-                    <th style={{ padding: "8px 6px" }}>MEAL</th>
-                    <th style={{ padding: "8px 6px" }}>IP ADDRESS</th>
-                    <th style={{ padding: "8px 6px" }}>OUTCOME</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentSubmissions.map((s) => (
-                    <tr key={s.id} style={{ borderBottom: "1px solid #222222" }}>
-                      <td style={{ padding: "8px 6px", color: "#767676" }}>
-                        {formatISTDateTime(s.attemptedAt)}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        <strong>{s.rollNumber}</strong>
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {s.meal?.toUpperCase() || "—"}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {s.ipAddress}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {s.outcome === "success" ? (
-                          <span style={{ color: "var(--fg)" }}>[SUCCESS]</span>
-                        ) : (
-                          <span style={{ color: "#767676" }}>[{s.outcome.toUpperCase()}]</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* ── Tab Content: Audit Trail ────────────────────────────── */}
-        {currentTab === "audit" && (
-          <div className="card" style={{ padding: "16px 20px" }}>
-            <div
-              style={{
-                fontSize: "1rem",
-                fontWeight: "bold",
-                marginBottom: "12px",
-                paddingBottom: "8px",
-                borderBottom: "var(--border)",
-              }}
-            >
-              LATEST 50 ADMINISTRATIVE AUDIT ACTIONS
-            </div>
-
-            <div style={{ overflowX: "auto" }}>
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: "0.85rem",
-                }}
-              >
-                <thead>
-                  <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                    <th style={{ padding: "8px 6px" }}>TIME (IST)</th>
-                    <th style={{ padding: "8px 6px" }}>ACTOR</th>
-                    <th style={{ padding: "8px 6px" }}>ACTION</th>
-                    <th style={{ padding: "8px 6px" }}>TARGET</th>
-                    <th style={{ padding: "8px 6px" }}>DETAILS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentAudit.map((a) => (
-                    <tr key={a.id} style={{ borderBottom: "1px solid #222222" }}>
-                      <td style={{ padding: "8px 6px", color: "#767676" }}>
-                        {formatISTDateTime(a.createdAt)}
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        <strong>{a.actorId}</strong>
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        <span
-                          style={{
-                            border: "1px solid currentColor",
-                            padding: "1px 6px",
-                            fontSize: "0.75rem",
-                          }}
-                        >
-                          {a.action}
-                        </span>
-                      </td>
-                      <td style={{ padding: "8px 6px" }}>
-                        {a.targetType ? `${a.targetType} #${a.targetId || ""}` : "—"}
-                      </td>
-                      <td style={{ padding: "8px 6px", color: "#767676", maxWidth: "250px", wordBreak: "break-all" }}>
-                        {a.details || "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </>
   );
 }

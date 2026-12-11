@@ -11,6 +11,12 @@ interface StudentEditModalProps {
 
 const initialState: StudentActionState = {};
 
+const twoColumns = {
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+  gap: "var(--space-sm)",
+} as const;
+
 export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
   const [state, action, isPending] = useActionState(
     updateStudentAction,
@@ -18,51 +24,21 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
   );
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: "rgba(0, 0, 0, 0.8)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        zIndex: 100,
-        padding: "16px",
-      }}
-    >
+    <div className="scrim">
       <div
-        className="card"
-        style={{
-          maxWidth: "500px",
-          width: "100%",
-          padding: "20px",
-          backgroundColor: "var(--bg)",
-          boxShadow: "0 0 0 4px var(--fg)",
-        }}
+        className="dialog card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-student-title"
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: "var(--border)",
-            paddingBottom: "10px",
-            marginBottom: "16px",
-          }}
-        >
-          <strong style={{ fontSize: "1rem" }}>
-            EDIT STUDENT: {student.rollNumber}
-          </strong>
+        <div className="card-head">
+          <h2 id="edit-student-title">Edit student: {student.rollNumber}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-outline"
-            style={{ width: "auto", minHeight: "28px", padding: "2px 8px" }}
+            className="btn btn-quiet btn-sm"
           >
-            ✕
+            Close
           </button>
         </div>
 
@@ -71,14 +47,13 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
 
           {state.error && <div className="alert alert-error">{state.error}</div>}
           {state.success && (
-            <div className="alert alert-success">
-              {state.message}
-              <div style={{ marginTop: "8px" }}>
+            <div className="alert alert-success stack">
+              <strong>{state.message}</strong>
+              <div className="actions">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="btn btn-outline"
-                  style={{ width: "auto", padding: "4px 12px" }}
+                  className="btn btn-sm"
                 >
                   Close
                 </button>
@@ -87,7 +62,7 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
           )}
 
           <div className="field">
-            <label htmlFor="edit-name">FULL NAME</label>
+            <label htmlFor="edit-name">Full name</label>
             <input
               id="edit-name"
               name="name"
@@ -97,20 +72,13 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div style={twoColumns}>
             <div className="field">
-              <label htmlFor="edit-block">BLOCK (A-D)</label>
+              <label htmlFor="edit-block">Block (A-D)</label>
               <select
                 id="edit-block"
                 name="block"
                 defaultValue={student.block}
-                style={{
-                  padding: "8px",
-                  border: "var(--border)",
-                  backgroundColor: "var(--bg)",
-                  color: "var(--fg)",
-                  fontFamily: "inherit",
-                }}
               >
                 <option value="A">Block A</option>
                 <option value="B">Block B</option>
@@ -120,7 +88,7 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
             </div>
 
             <div className="field">
-              <label htmlFor="edit-room">ROOM NUMBER</label>
+              <label htmlFor="edit-room">Room number</label>
               <input
                 id="edit-room"
                 name="roomNumber"
@@ -131,9 +99,9 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div style={twoColumns}>
             <div className="field">
-              <label htmlFor="edit-course">COURSE</label>
+              <label htmlFor="edit-course">Course</label>
               <input
                 id="edit-course"
                 name="course"
@@ -144,7 +112,7 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
             </div>
 
             <div className="field">
-              <label htmlFor="edit-year">YEAR OF JOINING</label>
+              <label htmlFor="edit-year">Year of joining</label>
               <input
                 id="edit-year"
                 name="yearOfJoining"
@@ -156,40 +124,31 @@ export function StudentEditModal({ student, onClose }: StudentEditModalProps) {
           </div>
 
           <div className="field">
-            <label htmlFor="edit-active">ACCOUNT STATUS</label>
+            <label htmlFor="edit-active">Account status</label>
             <select
               id="edit-active"
               name="isActive"
               defaultValue={student.isActive ? "true" : "false"}
-              style={{
-                padding: "8px",
-                border: "var(--border)",
-                backgroundColor: "var(--bg)",
-                color: "var(--fg)",
-                fontFamily: "inherit",
-              }}
             >
               <option value="true">Active (Can submit complaints)</option>
               <option value="false">Inactive / Alum (Deactivated)</option>
             </select>
           </div>
 
-          <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
+          <div className="actions">
             <button
               type="submit"
-              className="btn"
+              className="btn btn-primary"
               disabled={isPending}
-              style={{ minHeight: "38px" }}
             >
-              {isPending ? "SAVING..." : "SAVE CHANGES"}
+              {isPending ? "Saving..." : "Save changes"}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-outline"
-              style={{ width: "auto", minHeight: "38px", padding: "6px 16px" }}
+              className="btn"
             >
-              CANCEL
+              Cancel
             </button>
           </div>
         </form>

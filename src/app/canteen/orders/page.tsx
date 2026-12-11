@@ -13,6 +13,7 @@ import {
 } from "@/lib/canteen-orders";
 import { cancelOrderAction } from "@/actions/canteen-orders";
 import { formatISTDateTime } from "@/lib/date-utils";
+import { TopBar } from "@/components/TopBar";
 
 export const dynamic = "force-dynamic";
 
@@ -20,22 +21,15 @@ export const dynamic = "force-dynamic";
 // Live status comes from a 20 s <meta refresh> rendered only while an order is
 // Placed/Accepted; Cancel is a plain form posting to the server action.
 
-const headerStyle = {
-  display: "flex",
-  justifyContent: "space-between",
-  gap: "8px",
+const STATUS_TAG: Record<string, string> = {
+  placed: "tag tag-pink",
+  accepted: "tag tag-ink",
+  delivered: "tag tag-lime",
+  rejected: "tag tag-error",
+  cancelled: "tag tag-error",
 };
 
-const navLinkStyle = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  textDecoration: "none",
-  minHeight: "44px",
-  marginBottom: "12px",
-};
-
-const cellStyle = { padding: "4px 0" };
+const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 export default async function MyOrdersPage() {
   const session = await getVerifiedBoarderSession();
@@ -48,78 +42,84 @@ export default async function MyOrdersPage() {
   const anyOpen = orders.some((o) => isOpenStatus(o.status));
 
   return (
-    <main className="page">
+    <>
       {anyOpen && <meta httpEquiv="refresh" content={String(ORDER_REFRESH_SECONDS)} />}
-      <div className="container" style={{ maxWidth: "480px" }}>
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">MY CANTEEN ORDERS</div>
-        </div>
+      <TopBar
+        area="Canteen"
+        links={[
+          { href: "/canteen", label: "Menu", plain: true },
+          { href: "/canteen/orders", label: "My orders" },
+          { href: "/", label: "Home" },
+        ]}
+        current="/canteen/orders"
+      />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <h1>My canteen orders</h1>
+          </div>
 
-        {orders.length === 0 ? (
-          <div className="card">
-            <p style={{ fontSize: "0.95rem", marginBottom: "12px" }}>[NO ORDERS YET]</p>
-            <a href="/canteen" className="btn" style={{ ...navLinkStyle, marginBottom: 0 }}>
-              ORDER FOOD
+          {orders.length === 0 ? (
+            <div className="empty">
+              <p>No orders yet.</p>
+              <a href="/canteen" className="btn btn-primary">
+                Order food
+              </a>
+            </div>
+          ) : (
+            <div className="grid">
+              {orders.map((o) => (
+                <article className="card stack" key={o.id} aria-label={formatOrderNumber(o.id)}>
+                  <div className="row between">
+                    <h2>{formatOrderNumber(o.id)}</h2>
+                    <span className={STATUS_TAG[o.status] ?? "tag"}>
+                      {sentence(orderStatusLabel(o.status))}
+                    </span>
+                  </div>
+                  <p className="small muted num">Placed {formatISTDateTime(o.placedAt)} IST</p>
+                  <ul className="lines">
+                    {o.items.map((item, i) => (
+                      <li key={i}>
+                        <span>
+                          {item.portion === "half" ? "Half " : ""}
+                          {item.itemNameSnapshot} × {item.quantity}
+                        </span>
+                        <span className="amt">{formatInr(item.unitPrice * item.quantity)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="total">
+                    <span className="small">Total, pay on delivery (cash)</span>
+                    <span className="figure">{formatInr(o.totalAmount)}</span>
+                  </div>
+                  {o.status === "rejected" && o.rejectReason && (
+                    <p className="small">Reason: {o.rejectReason}</p>
+                  )}
+                  <div className="actions">
+                    <Link href={`/canteen/orders/${o.id}`} className="btn btn-sm">
+                      Details
+                    </Link>
+                    {canTransition(o.status, "cancelled", "student") && (
+                      <form action={cancelOrderAction}>
+                        <input type="hidden" name={ORDER_FIELDS.orderId} value={o.id} />
+                        <button type="submit" className="btn btn-sm btn-danger">
+                          Cancel order
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className="actions" style={{ marginTop: "var(--space-lg)" }}>
+            <a href="/canteen" className="btn">
+              Canteen menu
             </a>
           </div>
-        ) : (
-          orders.map((o) => (
-            <div className="card" key={o.id}>
-              <div className="card-header" style={headerStyle}>
-                <span>{formatOrderNumber(o.id)}</span>
-                <strong>{orderStatusLabel(o.status)}</strong>
-              </div>
-              <p style={{ fontSize: "0.9rem", marginBottom: "8px" }}>
-                PLACED {formatISTDateTime(o.placedAt)} IST
-              </p>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <tbody>
-                  {o.items.map((item, i) => (
-                    <tr key={i}>
-                      <td style={cellStyle}>
-                        {item.portion === "half" ? "HALF " : ""}
-                        {item.itemNameSnapshot} × {item.quantity}
-                      </td>
-                      <td style={{ ...cellStyle, textAlign: "right", whiteSpace: "nowrap" }}>
-                        {formatInr(item.unitPrice * item.quantity)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p style={{ margin: "8px 0" }}>
-                <strong>TOTAL {formatInr(o.totalAmount)} — PAY ON DELIVERY (CASH)</strong>
-              </p>
-              {o.status === "rejected" && o.rejectReason && (
-                <p style={{ fontSize: "0.9rem", marginBottom: "8px" }}>REASON: {o.rejectReason}</p>
-              )}
-              <Link
-                href={`/canteen/orders/${o.id}`}
-                className="btn btn-outline"
-                style={{ ...navLinkStyle, marginBottom: "8px" }}
-              >
-                DETAILS →
-              </Link>
-              {canTransition(o.status, "cancelled", "student") && (
-                <form action={cancelOrderAction}>
-                  <input type="hidden" name={ORDER_FIELDS.orderId} value={o.id} />
-                  <button type="submit" className="btn btn-outline" style={{ width: "100%" }}>
-                    CANCEL ORDER
-                  </button>
-                </form>
-              )}
-            </div>
-          ))
-        )}
-
-        <a href="/canteen" className="btn btn-outline" style={navLinkStyle}>
-          ← CANTEEN MENU
-        </a>
-        <Link href="/" className="btn btn-outline" style={navLinkStyle}>
-          ← HOME
-        </Link>
-      </div>
-    </main>
+        </div>
+      </main>
+    </>
   );
 }

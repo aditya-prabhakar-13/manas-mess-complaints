@@ -21,23 +21,22 @@ export default async function AdminSmcPage() {
     .orderBy(desc(smcUsers.createdAt));
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "800px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION — SMC ACCOUNTS</div>
+    <>
+      <AdminNav currentPath="/admin/smc" session={session} />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <div>
+              <h1>SMC accounts</h1>
+            </div>
+            <div className="actions">
+              <CreateSmcModal />
+            </div>
+          </div>
+
+          <SmcManageList users={allSmcUsers} />
         </div>
-
-        {/* ── Navigation ──────────────────────────────────────────── */}
-        <AdminNav currentPath="/admin/smc" session={session} />
-
-        {/* ── Provisioning Action ─────────────────────────────────── */}
-        <CreateSmcModal />
-
-        {/* ── Accounts List ───────────────────────────────────────── */}
-        <SmcManageList users={allSmcUsers} />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

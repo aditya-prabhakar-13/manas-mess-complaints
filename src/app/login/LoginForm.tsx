@@ -9,18 +9,18 @@ export function LoginForm() {
   const [state, action, isPending] = useActionState(loginBoarderAction, initialState);
 
   return (
-    <>
+    <div className="stack">
       {state.error && (
         <div className="alert alert-error" role="alert" aria-live="assertive">
           {state.error}
         </div>
       )}
 
-      <form action={action} noValidate>
+      <form action={action} noValidate className="form">
         <div className="field">
-          <label htmlFor="block">BLOCK</label>
+          <label htmlFor="block">Block</label>
           <select id="block" name="block" required defaultValue="">
-            <option value="" disabled>-- SELECT BLOCK --</option>
+            <option value="" disabled>Select your block</option>
             <option value="A">A</option>
             <option value="B">B</option>
             <option value="C">C</option>
@@ -29,7 +29,7 @@ export function LoginForm() {
         </div>
 
         <div className="field">
-          <label htmlFor="roomNumber">ROOM NUMBER</label>
+          <label htmlFor="roomNumber">Room number</label>
           <input
             id="roomNumber"
             type="text"
@@ -43,7 +43,7 @@ export function LoginForm() {
         </div>
 
         <div className="field">
-          <label htmlFor="rollNumber">ROLL NUMBER</label>
+          <label htmlFor="rollNumber">Roll number</label>
           <input
             id="rollNumber"
             type="text"
@@ -58,13 +58,13 @@ export function LoginForm() {
 
         <button
           type="submit"
-          className="btn"
+          className="btn btn-primary btn-block"
           disabled={isPending}
           aria-busy={isPending}
         >
-          {isPending ? "VERIFYING..." : "LOG IN"}
+          {isPending ? "Verifying…" : "Log in"}
         </button>
       </form>
-    </>
+    </div>
   );
 }

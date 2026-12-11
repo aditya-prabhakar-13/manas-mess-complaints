@@ -24,28 +24,31 @@ export default async function CanteenMenuPage() {
   const [items, status] = await Promise.all([listAllMenuItems(), getCanteenStatus()]);
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "800px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">CANTEEN — MENU</div>
+    <>
+      <CanteenStaffNav currentPath="/canteen/menu" username={session.username} />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <div>
+              <h1>Canteen menu</h1>
+            </div>
+          </div>
+
+          <div className="stack-l">
+            <CanteenStatusToggle {...status} action={setCanteenOpenAction} />
+
+            <MenuEditor
+              items={items}
+              actions={{
+                create: createMenuItemAction,
+                update: updateMenuItemAction,
+                setStock: setMenuItemStockAction,
+                setHidden: setMenuItemHiddenAction,
+              }}
+            />
+          </div>
         </div>
-
-        <CanteenStaffNav currentPath="/canteen/menu" username={session.username} />
-
-        <CanteenStatusToggle {...status} action={setCanteenOpenAction} />
-
-        <MenuEditor
-          items={items}
-          actions={{
-            create: createMenuItemAction,
-            update: updateMenuItemAction,
-            setStock: setMenuItemStockAction,
-            setHidden: setMenuItemHiddenAction,
-          }}
-        />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

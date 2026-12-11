@@ -5,15 +5,10 @@ export function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="btn"
-      style={{
-        width: "auto",
-        minHeight: "40px",
-        padding: "8px 24px",
-        fontSize: "0.9rem",
-      }}
+      className="btn btn-primary"
+      aria-keyshortcuts="Control+P"
     >
-      🖨 PRINT TABLE CARDS [Ctrl+P]
+      Print table cards
     </button>
   );
 }

@@ -179,7 +179,7 @@ async function runTests() {
     ".resume(",
     "onClick={enableSound}",
     "ENABLE SOUND",
-    "Sound off — click to enable",
+    "Sound off: click to enable",
   ]) {
     assert(src.includes(needle), `contains ${needle}`);
   }

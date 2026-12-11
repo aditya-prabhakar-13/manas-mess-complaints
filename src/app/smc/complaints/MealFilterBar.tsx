@@ -7,11 +7,11 @@ interface MealFilterBarProps {
 }
 
 const MEALS = [
-  { value: "all", label: "ALL MEALS" },
-  { value: "breakfast", label: "BREAKFAST" },
-  { value: "lunch", label: "LUNCH" },
-  { value: "dinner", label: "DINNER" },
-  { value: "gala_dinner", label: "GALA DINNER" },
+  { value: "all", label: "All meals" },
+  { value: "breakfast", label: "Breakfast" },
+  { value: "lunch", label: "Lunch" },
+  { value: "dinner", label: "Dinner" },
+  { value: "gala_dinner", label: "Gala dinner" },
 ];
 
 export function MealFilterBar({
@@ -36,30 +36,15 @@ export function MealFilterBar({
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "6px",
-        marginBottom: "16px",
-      }}
-    >
+    <div className="row">
       {MEALS.map((m) => {
         const isActive = activeMeal === m.value;
         return (
           <Link
             key={m.value}
             href={buildUrl(m.value)}
-            className="btn btn-outline"
-            style={{
-              padding: "6px 12px",
-              minHeight: "36px",
-              fontSize: "0.85rem",
-              width: "auto",
-              textDecoration: "none",
-              backgroundColor: isActive ? "var(--fg)" : "var(--bg)",
-              color: isActive ? "var(--bg)" : "var(--fg)",
-            }}
+            className={isActive ? "btn btn-sm btn-ink" : "btn btn-sm"}
+            aria-current={isActive ? "true" : undefined}
           >
             {m.label}
           </Link>

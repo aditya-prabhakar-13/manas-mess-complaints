@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getVerifiedBoarderSession } from "@/lib/boarder-guard";
 import { getCanteenStatus } from "@/lib/canteen-menu-db";
 import { formatInr } from "@/lib/canteen-menu-shared";
@@ -10,6 +9,7 @@ import {
   priceCart,
 } from "@/lib/canteen-orders";
 import { getOrderingStudent, loadCartItems } from "@/lib/canteen-orders-db";
+import { TopBar } from "@/components/TopBar";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const dynamic = "force-dynamic";
@@ -19,60 +19,52 @@ export const dynamic = "force-dynamic";
 // carries only item ids, portions and quantities. CheckoutForm is the only
 // client component.
 
-const linkButtonStyle = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  textDecoration: "none",
-  minHeight: "44px",
-  marginBottom: "12px",
-};
-
-const cellStyle = { padding: "4px 0", verticalAlign: "top" as const };
-const amountCellStyle = { ...cellStyle, textAlign: "right" as const, whiteSpace: "nowrap" as const };
-
-function Banner() {
-  return (
-    <div className="banner">
-      <h1>MANAS HOSTEL</h1>
-      <div className="subtitle">CANTEEN CHECKOUT</div>
-    </div>
-  );
-}
-
 // Links back to the /canteen menu are plain <a> (full page load), not <Link>:
 // the menu's inline live-total script only runs on a full load.
 function EditOrderLink({ href }: { href: string }) {
   return (
-    <a href={href} className="btn btn-outline" style={linkButtonStyle}>
-      ← EDIT ORDER
+    <a href={href} className="btn">
+      Edit order
     </a>
-  );
-}
-
-function FooterLinks() {
-  return (
-    <>
-      <Link href="/canteen/orders" className="btn btn-outline" style={linkButtonStyle}>
-        MY ORDERS
-      </Link>
-      <a
-        href="/canteen"
-        className="btn btn-outline"
-        style={{ ...linkButtonStyle, marginBottom: 0 }}
-      >
-        ← CANTEEN MENU
-      </a>
-    </>
   );
 }
 
 function ErrorAlert({ message }: { message: string }) {
   return (
     <div className="alert alert-error" role="alert">
-      <div style={{ fontWeight: "bold", marginBottom: "4px" }}>[ERROR]</div>
-      <div>{message}</div>
+      {message}
     </div>
+  );
+}
+
+function Shell({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <>
+      <TopBar
+        area="Canteen"
+        links={[
+          { href: "/canteen", label: "Menu", plain: true },
+          { href: "/canteen/orders", label: "My orders" },
+          { href: "/", label: "Home" },
+        ]}
+      />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <h1>Canteen checkout</h1>
+            {action}
+          </div>
+          <div className="stack-l">
+            {children}
+            <div className="actions">
+              <a href="/canteen" className="btn">
+                Canteen menu
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </>
   );
 }
 
@@ -94,14 +86,9 @@ export default async function CheckoutPage({
   // Malformed cart (bad key, bad quantity, too many lines): no form.
   if (!cart.ok) {
     return (
-      <main className="page">
-        <div className="container" style={{ maxWidth: "480px" }}>
-          <Banner />
-          <ErrorAlert message={cart.error} />
-          <EditOrderLink href="/canteen" />
-          <FooterLinks />
-        </div>
-      </main>
+      <Shell action={<EditOrderLink href="/canteen" />}>
+        <ErrorAlert message={cart.error} />
+      </Shell>
     );
   }
 
@@ -119,76 +106,62 @@ export default async function CheckoutPage({
   const canOrder = active && status.isOpen;
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "480px" }}>
-        <Banner />
+    <Shell action={<EditOrderLink href={editHref} />}>
+      {!active && <ErrorAlert message={ORDER_ACCOUNT_INACTIVE} />}
 
-        {!active && <ErrorAlert message={ORDER_ACCOUNT_INACTIVE} />}
+      {!status.isOpen && (
+        <div className="alert alert-error" role="status">
+          <strong>Canteen is closed</strong>
+          Ordering is unavailable right now.
+        </div>
+      )}
 
-        {!status.isOpen && (
-          <div className="alert alert-error" role="status">
-            <strong>CANTEEN IS CLOSED</strong> — ordering is unavailable right now.
-          </div>
-        )}
-
-        {!priced.ok ? (
-          <>
-            <ErrorAlert message={priced.error} />
-            <EditOrderLink href={editHref} />
-          </>
-        ) : (
-          <>
-            {/* ── Order summary (DB prices only) ──────────────────── */}
-            <div className="card">
-              <div className="card-header">
-                <span>ORDER SUMMARY</span>
-              </div>
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <tbody>
-                  {priced.data.lines.map((line) => (
-                    <tr key={`${line.menuItemId}.${line.portion}`}>
-                      <td style={cellStyle}>
-                        {line.portion === "half" ? "HALF " : ""}
-                        {line.name}
-                        <div style={{ fontSize: "0.85rem" }}>
-                          {line.quantity} × {formatInr(line.unitPrice)}
-                        </div>
-                      </td>
-                      <td style={amountCellStyle}>{formatInr(line.lineTotal)}</td>
-                    </tr>
-                  ))}
-                  <tr style={{ borderTop: "var(--border)", fontWeight: "bold" }}>
-                    <td style={{ ...cellStyle, paddingTop: "8px" }}>TOTAL</td>
-                    <td style={{ ...amountCellStyle, paddingTop: "8px" }}>
-                      {formatInr(priced.data.total)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+      {!priced.ok ? (
+        <ErrorAlert message={priced.error} />
+      ) : (
+        <div className="split">
+          {/* ── Order summary (DB prices only) ──────────────────── */}
+          <section className="card" aria-labelledby="summary-title">
+            <div className="card-head">
+              <h2 id="summary-title">Order summary</h2>
             </div>
+            <ul className="lines">
+              {priced.data.lines.map((line) => (
+                <li key={`${line.menuItemId}.${line.portion}`}>
+                  <span>
+                    {line.portion === "half" ? "Half " : ""}
+                    {line.name}
+                    <span className="small muted num" style={{ display: "block" }}>
+                      {line.quantity} × {formatInr(line.unitPrice)}
+                    </span>
+                  </span>
+                  <span className="amt">{formatInr(line.lineTotal)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="total">
+              <span className="strong">Total</span>
+              <span className="figure">{formatInr(priced.data.total)}</span>
+            </div>
+          </section>
 
-            <EditOrderLink href={editHref} />
-
-            {/* ── Place order (only when open and the student is active) ─ */}
-            {canOrder && student && (
-              <div className="card">
-                <div className="card-header">
-                  <span>DELIVERY &amp; PAYMENT</span>
-                </div>
-                <CheckoutForm
-                  lines={cart.data}
-                  expectedTotal={priced.data.total}
-                  defaultPhone={student.phone ?? ""}
-                  blockRoom={student.blockRoom}
-                  checkoutHref={checkoutHref}
-                />
+          {/* ── Place order (only when open and the student is active) ─ */}
+          {canOrder && student && (
+            <section className="card" aria-labelledby="delivery-title">
+              <div className="card-head">
+                <h2 id="delivery-title">Delivery and payment</h2>
               </div>
-            )}
-          </>
-        )}
-
-        <FooterLinks />
-      </div>
-    </main>
+              <CheckoutForm
+                lines={cart.data}
+                expectedTotal={priced.data.total}
+                defaultPhone={student.phone ?? ""}
+                blockRoom={student.blockRoom}
+                checkoutHref={checkoutHref}
+              />
+            </section>
+          )}
+        </div>
+      )}
+    </Shell>
   );
 }

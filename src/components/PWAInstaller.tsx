@@ -76,65 +76,21 @@ export function PWAInstaller() {
     return null;
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        background: "#000",
-        color: "#fff",
-        padding: "12px 16px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "12px",
-        zIndex: 9999,
-        borderTop: "2px solid #fff",
-        fontFamily: "var(--font)",
-      }}
-    >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: "bold", fontSize: "0.95rem" }}>
-          ⚡ INSTALL APP
-        </div>
-        <div style={{ fontSize: "0.8rem", opacity: 0.8, marginTop: "2px" }}>
-          Add to home screen for quick access
-        </div>
+    <div className="install" role="region" aria-label="Install app">
+      <div className="install-text">
+        <strong>Install app</strong>
+        <span className="small">Add to home screen for quick access</span>
       </div>
-
-      <button
-        onClick={handleInstall}
-        style={{
-          background: "#fff",
-          color: "#000",
-          border: "none",
-          padding: "8px 16px",
-          fontWeight: "bold",
-          fontFamily: "var(--font)",
-          fontSize: "0.85rem",
-          cursor: "pointer",
-          flexShrink: 0,
-        }}
-      >
-        INSTALL
+      <button type="button" className="btn btn-sm install-go" onClick={handleInstall}>
+        Install
       </button>
-
       <button
+        type="button"
+        className="btn btn-sm btn-quiet"
         onClick={handleDismiss}
         aria-label="Dismiss install prompt"
-        style={{
-          background: "none",
-          border: "1px solid #fff",
-          color: "#fff",
-          padding: "6px 10px",
-          fontFamily: "var(--font)",
-          fontSize: "0.85rem",
-          cursor: "pointer",
-          flexShrink: 0,
-        }}
       >
-        ✕
+        Not now
       </button>
     </div>
   );

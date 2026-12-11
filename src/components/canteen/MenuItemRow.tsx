@@ -21,27 +21,11 @@ interface MenuItemRowProps {
 
 const initialState: MenuActionState = {};
 
-const cellStyle = { padding: "8px 6px", verticalAlign: "middle" } as const;
-
-const smallButtonStyle = {
-  minHeight: "26px",
-  padding: "2px 8px",
-  fontSize: "0.75rem",
-  width: "auto",
-} as const;
-
-const inlineFormStyle = { display: "inline", width: "auto" } as const;
-
 /** Submit button that disables itself while its own form is submitting. */
 export function PendingButton({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="btn btn-outline"
-      style={smallButtonStyle}
-    >
+    <button type="submit" disabled={pending} aria-busy={pending} className="btn btn-sm">
       {children}
     </button>
   );
@@ -67,9 +51,9 @@ export function MenuItemRow({ item, actions }: MenuItemRowProps) {
 
   if (editing) {
     return (
-      <tr style={{ borderBottom: "1px solid #222222" }}>
-        <td colSpan={4} style={cellStyle}>
-          <form action={updateAction} style={{ gap: "10px" }}>
+      <tr>
+        <td colSpan={4}>
+          <form action={updateAction} className="form panel">
             <input type="hidden" name={MENU_FIELDS.itemId} value={item.id} />
 
             {state.error && (
@@ -78,78 +62,74 @@ export function MenuItemRow({ item, actions }: MenuItemRowProps) {
               </div>
             )}
 
-            <div className="field">
-              <label htmlFor={`menu-name-${item.id}`}>NAME</label>
-              <input
-                id={`menu-name-${item.id}`}
-                type="text"
-                name={MENU_FIELDS.name}
-                defaultValue={item.name}
-                maxLength={MENU_NAME_MAX}
-                required
-              />
+            <div className="grid">
+              <div className="field">
+                <label htmlFor={`menu-name-${item.id}`}>Name</label>
+                <input
+                  id={`menu-name-${item.id}`}
+                  type="text"
+                  name={MENU_FIELDS.name}
+                  defaultValue={item.name}
+                  maxLength={MENU_NAME_MAX}
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor={`menu-category-${item.id}`}>Category</label>
+                <input
+                  id={`menu-category-${item.id}`}
+                  type="text"
+                  name={MENU_FIELDS.category}
+                  defaultValue={item.category}
+                  maxLength={MENU_CATEGORY_MAX}
+                  list="menu-category-options"
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor={`menu-price-${item.id}`}>Full price (₹, whole rupees)</label>
+                <input
+                  id={`menu-price-${item.id}`}
+                  type="number"
+                  name={MENU_FIELDS.price}
+                  defaultValue={item.price}
+                  min={MENU_PRICE_MIN}
+                  max={MENU_PRICE_MAX}
+                  step={1}
+                  inputMode="numeric"
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor={`menu-half-price-${item.id}`}>Half price (₹, optional)</label>
+                <input
+                  id={`menu-half-price-${item.id}`}
+                  type="number"
+                  name={MENU_FIELDS.halfPrice}
+                  defaultValue={item.halfPrice ?? ""}
+                  min={MENU_PRICE_MIN}
+                  max={MENU_PRICE_MAX}
+                  step={1}
+                  inputMode="numeric"
+                  placeholder="Leave blank if no half portion"
+                />
+              </div>
             </div>
 
-            <div className="field">
-              <label htmlFor={`menu-category-${item.id}`}>CATEGORY</label>
-              <input
-                id={`menu-category-${item.id}`}
-                type="text"
-                name={MENU_FIELDS.category}
-                defaultValue={item.category}
-                maxLength={MENU_CATEGORY_MAX}
-                list="menu-category-options"
-                required
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor={`menu-price-${item.id}`}>FULL PRICE (₹, whole rupees)</label>
-              <input
-                id={`menu-price-${item.id}`}
-                type="number"
-                name={MENU_FIELDS.price}
-                defaultValue={item.price}
-                min={MENU_PRICE_MIN}
-                max={MENU_PRICE_MAX}
-                step={1}
-                inputMode="numeric"
-                required
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor={`menu-half-price-${item.id}`}>HALF PRICE (₹, optional)</label>
-              <input
-                id={`menu-half-price-${item.id}`}
-                type="number"
-                name={MENU_FIELDS.halfPrice}
-                defaultValue={item.halfPrice ?? ""}
-                min={MENU_PRICE_MIN}
-                max={MENU_PRICE_MAX}
-                step={1}
-                inputMode="numeric"
-                placeholder="Leave blank if no half portion"
-              />
-            </div>
-
-            <div style={{ display: "flex", gap: "8px" }}>
-              <button
-                type="submit"
-                disabled={isSaving}
-                className="btn"
-                style={{ width: "auto" }}
-              >
-                {isSaving ? "SAVING..." : "SAVE"}
+            <div className="actions">
+              <button type="submit" disabled={isSaving} aria-busy={isSaving} className="btn btn-ink">
+                {isSaving ? "Saving…" : "Save"}
               </button>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
                 disabled={isSaving}
-                className="btn btn-outline"
-                style={{ width: "auto" }}
+                className="btn btn-quiet"
               >
-                CANCEL
+                Cancel
               </button>
             </div>
           </form>
@@ -161,36 +141,25 @@ export function MenuItemRow({ item, actions }: MenuItemRowProps) {
   const muted = !item.inStock;
 
   return (
-    <tr
-      style={{
-        borderBottom: "1px solid #222222",
-        color: muted ? "var(--disabled)" : undefined,
-      }}
-    >
-      <td style={cellStyle}>
+    <tr className={muted ? "muted" : undefined}>
+      <td>
         <strong>{item.name}</strong>
       </td>
-      <td style={cellStyle}>{formatMenuPrice(item)}</td>
-      <td style={cellStyle}>{item.inStock ? "IN STOCK" : "OUT OF STOCK"}</td>
-      <td style={{ ...cellStyle, textAlign: "right" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            flexWrap: "wrap",
-            gap: "6px",
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="btn btn-outline"
-            style={smallButtonStyle}
-          >
-            EDIT
+      <td className="num nowrap">{formatMenuPrice(item)}</td>
+      <td>
+        {item.inStock ? (
+          <span className="tag tag-lime">In stock</span>
+        ) : (
+          <span className="tag tag-error">Out of stock</span>
+        )}
+      </td>
+      <td className="right">
+        <div className="actions" style={{ justifyContent: "flex-end" }}>
+          <button type="button" onClick={() => setEditing(true)} className="btn btn-sm">
+            Edit
           </button>
 
-          <form action={actions.setStock} style={inlineFormStyle}>
+          <form action={actions.setStock}>
             <input type="hidden" name={MENU_FIELDS.itemId} value={item.id} />
             <input
               type="hidden"
@@ -198,15 +167,15 @@ export function MenuItemRow({ item, actions }: MenuItemRowProps) {
               value={String(!item.inStock)}
             />
             <PendingButton>
-              {item.inStock ? "MARK OUT OF STOCK" : "MARK IN STOCK"}
+              {item.inStock ? "Mark out of stock" : "Mark in stock"}
             </PendingButton>
           </form>
 
-          {/* Soft-hide: reversible from REMOVED ITEMS, so no confirm dialog. */}
-          <form action={actions.setHidden} style={inlineFormStyle}>
+          {/* Soft-hide: reversible from Removed items, so no confirm dialog. */}
+          <form action={actions.setHidden}>
             <input type="hidden" name={MENU_FIELDS.itemId} value={item.id} />
             <input type="hidden" name={MENU_FIELDS.hidden} value="true" />
-            <PendingButton>REMOVE</PendingButton>
+            <PendingButton>Remove</PendingButton>
           </form>
         </div>
       </td>

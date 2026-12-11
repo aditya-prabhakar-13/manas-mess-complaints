@@ -31,7 +31,7 @@ function writeStorage(key: string, value: string): void {
   try {
     window.sessionStorage.setItem(key, value);
   } catch {
-    // storage disabled — live updates still work, only the memory is lost
+    // storage disabled: live updates still work, only the memory is lost
   }
 }
 
@@ -129,27 +129,32 @@ export function DeskLiveUpdates({ placedIds }: { placedIds: number[] }) {
   }
 
   return (
-    <div className="card" role="status" aria-live="polite">
+    <div className="card stack" role="status" aria-live="polite">
       <style>{highlightCss(fresh)}</style>
-      <p>{hidden ? "PAUSED — tab hidden" : "LIVE — checking for new orders every 15 s"}</p>
+      <p className="row">
+        <span className={hidden ? "tag" : "tag tag-lime"}>{hidden ? "Paused" : "Live"}</span>
+        <span>{hidden ? "Tab hidden." : "Checking for new orders every 15 s."}</span>
+      </p>
       {fresh.length > 0 && (
-        <p>
-          {fresh.length} NEW ORDER(S){" "}
-          <button type="button" className="btn btn-outline" onClick={markSeen}>
-            MARK SEEN
+        <div className="row">
+          <span className="tag tag-pink">{fresh.length} new order(s)</span>
+          <button type="button" className="btn btn-sm" onClick={markSeen}>
+            Mark seen
           </button>
-        </p>
+        </div>
       )}
       {soundOn ? (
-        <p>Sound on</p>
+        <p className="small">Sound on</p>
       ) : (
-        <p>
-          Sound off — click to enable
-          {wasOn && " (sound was on before this page reloaded)"}{" "}
-          <button type="button" className="btn" onClick={enableSound}>
+        <div className="row">
+          <p className="small">
+            Sound off: click to enable
+            {wasOn && " (sound was on before this page reloaded)"}
+          </p>
+          <button type="button" className="btn btn-sm" onClick={enableSound}>
             ENABLE SOUND
           </button>
-        </p>
+        </div>
       )}
     </div>
   );

@@ -24,9 +24,6 @@ const initialState: MenuActionState = {};
 
 const CATEGORY_LIST_ID = "menu-category-options";
 
-const thStyle = { padding: "8px 6px" } as const;
-const cellStyle = { padding: "8px 6px", verticalAlign: "middle" } as const;
-
 /**
  * Menu editor shared by the canteen portal and the admin portal.
  * Actions arrive as props so each portal binds its own guarded server actions.
@@ -49,12 +46,14 @@ export function MenuEditor({ items, actions }: MenuEditorProps) {
     .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
   return (
-    <div>
-      {/* ── ADD ITEM ─────────────────────────────────────────── */}
-      <div className="card">
-        <div className="card-header">ADD ITEM</div>
+    <div className="stack-l">
+      {/* ── Add item ─────────────────────────────────────────── */}
+      <section className="panel">
+        <div className="card-head">
+          <h2>Add item</h2>
+        </div>
 
-        <form action={createAction}>
+        <form action={createAction} className="form">
           {createState.error && (
             <div className="alert alert-error" role="alert">
               {createState.error}
@@ -66,154 +65,137 @@ export function MenuEditor({ items, actions }: MenuEditorProps) {
             </div>
           )}
 
-          <div className="field">
-            <label htmlFor="menu-new-name">NAME</label>
-            <input
-              id="menu-new-name"
-              type="text"
-              name={MENU_FIELDS.name}
-              maxLength={MENU_NAME_MAX}
-              required
-            />
+          <div className="grid">
+            <div className="field">
+              <label htmlFor="menu-new-name">Name</label>
+              <input
+                id="menu-new-name"
+                type="text"
+                name={MENU_FIELDS.name}
+                maxLength={MENU_NAME_MAX}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="menu-new-category">Category</label>
+              <input
+                id="menu-new-category"
+                type="text"
+                name={MENU_FIELDS.category}
+                maxLength={MENU_CATEGORY_MAX}
+                list={CATEGORY_LIST_ID}
+                required
+              />
+              <datalist id={CATEGORY_LIST_ID}>
+                {categoryOptions.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="field">
+              <label htmlFor="menu-new-price">Full price (₹, whole rupees)</label>
+              <input
+                id="menu-new-price"
+                type="number"
+                name={MENU_FIELDS.price}
+                min={MENU_PRICE_MIN}
+                max={MENU_PRICE_MAX}
+                step={1}
+                inputMode="numeric"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="menu-new-half-price">Half price (₹, optional)</label>
+              <input
+                id="menu-new-half-price"
+                type="number"
+                name={MENU_FIELDS.halfPrice}
+                min={MENU_PRICE_MIN}
+                max={MENU_PRICE_MAX}
+                step={1}
+                inputMode="numeric"
+                placeholder="Leave blank if no half portion"
+              />
+            </div>
           </div>
 
-          <div className="field">
-            <label htmlFor="menu-new-category">CATEGORY</label>
-            <input
-              id="menu-new-category"
-              type="text"
-              name={MENU_FIELDS.category}
-              maxLength={MENU_CATEGORY_MAX}
-              list={CATEGORY_LIST_ID}
-              required
-            />
-            <datalist id={CATEGORY_LIST_ID}>
-              {categoryOptions.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
+          <div className="actions">
+            <button type="submit" disabled={isCreating} aria-busy={isCreating} className="btn btn-primary">
+              {isCreating ? "Adding…" : "Add item"}
+            </button>
           </div>
-
-          <div className="field">
-            <label htmlFor="menu-new-price">FULL PRICE (₹, whole rupees)</label>
-            <input
-              id="menu-new-price"
-              type="number"
-              name={MENU_FIELDS.price}
-              min={MENU_PRICE_MIN}
-              max={MENU_PRICE_MAX}
-              step={1}
-              inputMode="numeric"
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="menu-new-half-price">HALF PRICE (₹, optional)</label>
-            <input
-              id="menu-new-half-price"
-              type="number"
-              name={MENU_FIELDS.halfPrice}
-              min={MENU_PRICE_MIN}
-              max={MENU_PRICE_MAX}
-              step={1}
-              inputMode="numeric"
-              placeholder="Leave blank if no half portion"
-            />
-          </div>
-
-          <button type="submit" disabled={isCreating} className="btn">
-            {isCreating ? "ADDING..." : "ADD ITEM"}
-          </button>
         </form>
-      </div>
+      </section>
 
-      {/* ── MENU ─────────────────────────────────────────────── */}
-      <div className="card">
-        <div className="card-header">MENU ({visibleCount} items)</div>
+      {/* ── Menu ─────────────────────────────────────────────── */}
+      <section className="card">
+        <div className="card-head">
+          <h2>Menu</h2>
+          <span className="tag tag-lime">{visibleCount} items</span>
+        </div>
 
         {groups.length === 0 ? (
-          <div style={{ padding: "30px 0", textAlign: "center", color: "var(--disabled)" }}>
-            [NO MENU ITEMS YET — ADD ONE ABOVE]
-          </div>
+          <div className="empty">No menu items yet. Add one above.</div>
         ) : (
-          groups.map((group) => (
-            <section key={group.category} style={{ marginBottom: "16px" }}>
-              <h3
-                style={{
-                  fontSize: "0.95rem",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  margin: "4px 0 6px",
-                }}
-              >
-                {group.category}
-              </h3>
-              <div style={{ overflowX: "auto" }}>
-                <table
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  <thead>
-                    <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                      <th style={thStyle}>ITEM</th>
-                      <th style={thStyle}>PRICE</th>
-                      <th style={thStyle}>STOCK</th>
-                      <th style={{ ...thStyle, textAlign: "right" }}>ACTIONS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {group.items.map((item) => (
-                      <MenuItemRow key={item.id} item={item} actions={actions} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ))
+          <div className="stack-l">
+            {groups.map((group) => (
+              <section key={group.category} className="stack">
+                <h3>{group.category}</h3>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th className="right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.items.map((item) => (
+                        <MenuItemRow key={item.id} item={item} actions={actions} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ))}
+          </div>
         )}
-      </div>
+      </section>
 
-      {/* ── REMOVED ITEMS ────────────────────────────────────── */}
+      {/* ── Removed items ────────────────────────────────────── */}
       {hiddenItems.length > 0 && (
-        <div className="card">
-          <div className="card-header">REMOVED ITEMS ({hiddenItems.length})</div>
-          <div style={{ overflowX: "auto" }}>
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: "0.85rem",
-              }}
-            >
+        <section className="card">
+          <div className="card-head">
+            <h2>Removed items</h2>
+            <span className="tag">{hiddenItems.length}</span>
+          </div>
+          <div className="table-wrap">
+            <table>
               <thead>
-                <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                  <th style={thStyle}>ITEM</th>
-                  <th style={thStyle}>CATEGORY</th>
-                  <th style={thStyle}>PRICE</th>
-                  <th style={{ ...thStyle, textAlign: "right" }}>ACTIONS</th>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th className="right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {hiddenItems.map((item) => (
-                  <tr
-                    key={item.id}
-                    style={{ borderBottom: "1px solid #222222", color: "var(--disabled)" }}
-                  >
-                    <td style={cellStyle}>{item.name}</td>
-                    <td style={cellStyle}>{item.category}</td>
-                    <td style={cellStyle}>{formatMenuPrice(item)}</td>
-                    <td style={{ ...cellStyle, textAlign: "right" }}>
-                      <form
-                        action={actions.setHidden}
-                        style={{ display: "inline", width: "auto" }}
-                      >
+                  <tr key={item.id} className="muted">
+                    <td>{item.name}</td>
+                    <td>{item.category}</td>
+                    <td className="num nowrap">{formatMenuPrice(item)}</td>
+                    <td className="right">
+                      <form action={actions.setHidden}>
                         <input type="hidden" name={MENU_FIELDS.itemId} value={item.id} />
                         <input type="hidden" name={MENU_FIELDS.hidden} value="false" />
-                        <PendingButton>RESTORE</PendingButton>
+                        <PendingButton>Restore</PendingButton>
                       </form>
                     </td>
                   </tr>
@@ -221,7 +203,7 @@ export function MenuEditor({ items, actions }: MenuEditorProps) {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

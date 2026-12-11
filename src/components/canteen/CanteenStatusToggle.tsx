@@ -24,40 +24,35 @@ export function CanteenStatusToggle({
 }: CanteenStatusToggleProps) {
   return (
     <div className="card">
-      <div className="card-header">CANTEEN STATUS</div>
+      <div className="card-head">
+        <h2>Canteen status</h2>
+        {isOpen ? (
+          <span className="tag tag-lime">Open</span>
+        ) : (
+          <span className="tag tag-error">Closed</span>
+        )}
+      </div>
 
-      {isOpen ? (
-        <div className="alert alert-success" role="status">
-          CANTEEN IS OPEN — students can see the menu
-        </div>
-      ) : (
-        <div className="alert alert-error" role="status">
-          CANTEEN IS CLOSED — students cannot order
-        </div>
-      )}
+      <div className="stack">
+        <p className="strong" role="status">
+          {isOpen
+            ? "Canteen is open: students can see the menu."
+            : "Canteen is closed: students cannot order."}
+        </p>
 
-      <p
-        style={{
-          fontSize: "0.85rem",
-          color: "var(--disabled)",
-          margin: "8px 0 12px",
-        }}
-      >
-        {updatedAt
-          ? `Last changed ${formatISTDateTime(updatedAt)} IST by ${updatedBy ?? "unknown"}`
-          : "Never set — treated as CLOSED"}
-      </p>
+        <p className="small muted">
+          {updatedAt
+            ? `Last changed ${formatISTDateTime(updatedAt)} IST by ${updatedBy ?? "unknown"}`
+            : "Never set, treated as closed."}
+        </p>
 
-      <form action={action}>
-        <input type="hidden" name={MENU_FIELDS.isOpen} value={String(!isOpen)} />
-        <button
-          type="submit"
-          className="btn"
-          style={{ width: "100%", minHeight: "56px", fontWeight: "bold" }}
-        >
-          {isOpen ? "CLOSE CANTEEN" : "OPEN CANTEEN"}
-        </button>
-      </form>
+        <form action={action}>
+          <input type="hidden" name={MENU_FIELDS.isOpen} value={String(!isOpen)} />
+          <button type="submit" className="btn btn-ink btn-block">
+            {isOpen ? "Close canteen" : "Open canteen"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

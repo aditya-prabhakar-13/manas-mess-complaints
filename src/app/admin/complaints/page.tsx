@@ -19,17 +19,17 @@ interface AdminComplaintsPageProps {
 }
 
 const MEALS = [
-  { value: "all", label: "ALL MEALS" },
-  { value: "breakfast", label: "BREAKFAST" },
-  { value: "lunch", label: "LUNCH" },
-  { value: "dinner", label: "DINNER" },
-  { value: "gala_dinner", label: "GALA DINNER" },
+  { value: "all", label: "All meals" },
+  { value: "breakfast", label: "Breakfast" },
+  { value: "lunch", label: "Lunch" },
+  { value: "dinner", label: "Dinner" },
+  { value: "gala_dinner", label: "Gala dinner" },
 ];
 
 const STATUSES = [
-  { value: "all", label: "ALL STATUS" },
-  { value: "active", label: "ACTIVE ONLY" },
-  { value: "deleted", label: "DELETED ONLY" },
+  { value: "all", label: "All statuses" },
+  { value: "active", label: "Active only" },
+  { value: "deleted", label: "Deleted only" },
 ];
 
 export default async function AdminComplaintsPage({
@@ -111,182 +111,121 @@ export default async function AdminComplaintsPage({
   }
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "860px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION — COMPLAINT MODERATION</div>
-        </div>
-
-        {/* ── Navigation ──────────────────────────────────────────── */}
-        <AdminNav currentPath="/admin/complaints" session={session} />
-
-        {/* ── Search & Filter Action Bar ──────────────────────────── */}
-        <div className="card" style={{ padding: "14px 16px", marginBottom: "16px" }}>
-          {/* Search bar */}
-          <form method="get" action="/admin/complaints" style={{ marginBottom: "12px" }}>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <input
-                type="text"
-                name="search"
-                defaultValue={currentSearch}
-                placeholder="Search roll number, student name, complaint text..."
-                style={{ fontSize: "0.85rem", padding: "6px 10px" }}
-              />
-              {currentMeal !== "all" && (
-                <input type="hidden" name="meal" value={currentMeal} />
-              )}
-              {currentStatus !== "all" && (
-                <input type="hidden" name="status" value={currentStatus} />
-              )}
-              <button
-                type="submit"
-                className="btn btn-outline"
-                style={{ width: "auto", minHeight: "36px", padding: "6px 14px", fontSize: "0.85rem" }}
-              >
-                SEARCH
-              </button>
+    <>
+      <AdminNav currentPath="/admin/complaints" session={session} />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <div>
+              <h1>Complaint moderation</h1>
+              <p>
+                Found {rows.length} of {total} total complaints. Page {currentPage} of {totalPages}.
+              </p>
             </div>
-          </form>
-
-          {/* Meal filter pills */}
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "8px" }}>
-            {MEALS.map((m) => {
-              const isActive = currentMeal === m.value;
-              return (
-                <Link
-                  key={m.value}
-                  href={buildUrl({ meal: m.value })}
-                  className="btn btn-outline"
-                  style={{
-                    padding: "4px 10px",
-                    fontSize: "0.75rem",
-                    width: "auto",
-                    minHeight: "30px",
-                    textDecoration: "none",
-                    backgroundColor: isActive ? "var(--fg)" : "var(--bg)",
-                    color: isActive ? "var(--bg)" : "var(--fg)",
-                  }}
-                >
-                  {m.label}
-                </Link>
-              );
-            })}
           </div>
 
-          {/* Status filter pills */}
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            {STATUSES.map((st) => {
-              const isActive = currentStatus === st.value;
-              return (
-                <Link
-                  key={st.value}
-                  href={buildUrl({ status: st.value })}
-                  className="btn btn-outline"
-                  style={{
-                    padding: "4px 10px",
-                    fontSize: "0.75rem",
-                    width: "auto",
-                    minHeight: "30px",
-                    textDecoration: "none",
-                    backgroundColor: isActive ? "var(--fg)" : "var(--bg)",
-                    color: isActive ? "var(--bg)" : "var(--fg)",
-                  }}
-                >
-                  {st.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+          <div className="stack-l">
+            <div className="panel stack">
+              <form method="get" action="/admin/complaints" className="row">
+                <input
+                  type="text"
+                  name="search"
+                  defaultValue={currentSearch}
+                  placeholder="Search roll number, student name, complaint text..."
+                  style={{ flex: 1 }}
+                />
+                {currentMeal !== "all" && (
+                  <input type="hidden" name="meal" value={currentMeal} />
+                )}
+                {currentStatus !== "all" && (
+                  <input type="hidden" name="status" value={currentStatus} />
+                )}
+                <button type="submit" className="btn">
+                  Search
+                </button>
+              </form>
 
-        {/* ── Results Header ──────────────────────────────────────── */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "8px 0",
-            borderBottom: "var(--border)",
-            marginBottom: "16px",
-            fontSize: "0.85rem",
-            letterSpacing: "0.05em",
-          }}
-        >
-          <span>
-            FOUND {rows.length} OF {total} TOTAL COMPLAINTS
-          </span>
-          <span>PAGE {currentPage} OF {totalPages}</span>
-        </div>
+              <div className="row">
+                {MEALS.map((m) => {
+                  const isActive = currentMeal === m.value;
+                  return (
+                    <Link
+                      key={m.value}
+                      href={buildUrl({ meal: m.value })}
+                      className={isActive ? "btn btn-sm btn-ink" : "btn btn-sm"}
+                      aria-current={isActive ? "true" : undefined}
+                    >
+                      {m.label}
+                    </Link>
+                  );
+                })}
+              </div>
 
-        {/* ── Feed Stream ─────────────────────────────────────────── */}
-        {rows.length === 0 ? (
-          <div
-            className="card"
-            style={{
-              padding: "40px 20px",
-              textAlign: "center",
-              color: "#767676",
-              fontSize: "1rem",
-            }}
-          >
-            [NO COMPLAINTS MATCH CURRENT SEARCH/FILTER CRITERIA]
-          </div>
-        ) : (
-          <div className="stream">
-            {rows.map((c) => (
-              <ModerationComplaintCard key={c.id} complaint={c} />
-            ))}
-          </div>
-        )}
+              <div className="row">
+                {STATUSES.map((st) => {
+                  const isActive = currentStatus === st.value;
+                  return (
+                    <Link
+                      key={st.value}
+                      href={buildUrl({ status: st.value })}
+                      className={isActive ? "btn btn-sm btn-ink" : "btn btn-sm"}
+                      aria-current={isActive ? "true" : undefined}
+                    >
+                      {st.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
 
-        {/* ── Pagination ──────────────────────────────────────────── */}
-        {totalPages > 1 && (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: "24px",
-              paddingTop: "16px",
-              borderTop: "var(--border)",
-            }}
-          >
-            {currentPage > 1 ? (
-              <Link
-                href={buildUrl({ page: (currentPage - 1).toString() })}
-                className="btn btn-outline"
-                style={{ width: "auto", padding: "6px 16px", fontSize: "0.85rem", textDecoration: "none" }}
-              >
-                ← PREVIOUS
-              </Link>
+            {rows.length === 0 ? (
+              <div className="empty">
+                No complaints match the current search or filters.
+              </div>
             ) : (
-              <span style={{ color: "#767676", padding: "6px 16px", border: "1px solid #767676", fontSize: "0.85rem" }}>
-                ← PREVIOUS
-              </span>
-            )}
-
-            <span style={{ fontSize: "0.85rem", fontWeight: "bold" }}>
-              PAGE {currentPage} / {totalPages}
-            </span>
-
-            {currentPage < totalPages ? (
-              <Link
-                href={buildUrl({ page: (currentPage + 1).toString() })}
-                className="btn btn-outline"
-                style={{ width: "auto", padding: "6px 16px", fontSize: "0.85rem", textDecoration: "none" }}
-              >
-                NEXT →
-              </Link>
-            ) : (
-              <span style={{ color: "#767676", padding: "6px 16px", border: "1px solid #767676", fontSize: "0.85rem" }}>
-                NEXT →
-              </span>
+              <div className="stack">
+                {rows.map((c) => (
+                  <ModerationComplaintCard key={c.id} complaint={c} />
+                ))}
+              </div>
             )}
           </div>
-        )}
-      </div>
-    </main>
+
+          {totalPages > 1 && (
+            <nav className="pagination" aria-label="Pagination">
+              {currentPage > 1 ? (
+                <Link
+                  href={buildUrl({ page: (currentPage - 1).toString() })}
+                  className="page-link"
+                >
+                  Previous page
+                </Link>
+              ) : (
+                <span className="page-link muted" aria-disabled="true">
+                  Previous page
+                </span>
+              )}
+
+              <span className="page-link" aria-current="page">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              {currentPage < totalPages ? (
+                <Link
+                  href={buildUrl({ page: (currentPage + 1).toString() })}
+                  className="page-link"
+                >
+                  Next page
+                </Link>
+              ) : (
+                <span className="page-link muted" aria-disabled="true">
+                  Next page
+                </span>
+              )}
+            </nav>
+          )}
+        </div>
+      </main>
+    </>
   );
 }

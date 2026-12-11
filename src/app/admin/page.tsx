@@ -44,159 +44,104 @@ export default async function AdminDashboardPage() {
   // 2. Fetch admin list
   const allAdmins = await db.select().from(admins).orderBy(admins.id);
 
+  const lockoutTotal = lockoutCount?.count ?? 0;
+
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "880px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION DASHBOARD</div>
-        </div>
-
-        {/* ── Navigation Bar ──────────────────────────────────────── */}
-        <AdminNav currentPath="/admin" session={session} />
-
-        {/* ── Overview Metrics Grid ───────────────────────────────── */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-            gap: "12px",
-            marginBottom: "20px",
-          }}
-        >
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
-              ACTIVE STUDENTS
-            </div>
-            <div style={{ fontSize: "1.8rem", fontWeight: "bold" }}>
-              {studentCount?.count ?? 0}
-            </div>
-            <div style={{ marginTop: "6px" }}>
-              <Link href="/admin/roster" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
-                Manage Roster →
-              </Link>
-            </div>
+    <>
+      <AdminNav currentPath="/admin" session={session} />
+      <main id="main" className="page">
+        <div className="wrap">
+          <div className="page-head">
+            <h1>Administration dashboard</h1>
           </div>
 
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
-              TOTAL COMPLAINTS
-            </div>
-            <div style={{ fontSize: "1.8rem", fontWeight: "bold" }}>
-              {complaintCount?.count ?? 0}
-            </div>
-            <div style={{ marginTop: "6px" }}>
-              <Link href="/admin/complaints" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
-                Moderate Feed →
-              </Link>
-            </div>
-          </div>
+          <div className="stack-l">
+            <section className="card stack">
+              <dl className="stats">
+                <div className="stat">
+                  <dt>Active students</dt>
+                  <dd>{studentCount?.count ?? 0}</dd>
+                </div>
+                <div className="stat">
+                  <dt>Total complaints</dt>
+                  <dd>{complaintCount?.count ?? 0}</dd>
+                </div>
+                <div className="stat">
+                  <dt>Active SMC users</dt>
+                  <dd>{smcCount?.count ?? 0}</dd>
+                </div>
+                <div className="stat">
+                  <dt>Active canteen staff</dt>
+                  <dd>{canteenCount?.count ?? 0}</dd>
+                </div>
+                <div className="stat">
+                  <dt>Active lockouts</dt>
+                  <dd className={lockoutTotal > 0 ? undefined : "muted"}>{lockoutTotal}</dd>
+                </div>
+                <div className="stat">
+                  <dt>Gala dates</dt>
+                  <dd>{galaCount?.count ?? 0}</dd>
+                </div>
+              </dl>
 
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
-              ACTIVE SMC USERS
-            </div>
-            <div style={{ fontSize: "1.8rem", fontWeight: "bold" }}>
-              {smcCount?.count ?? 0}
-            </div>
-            <div style={{ marginTop: "6px" }}>
-              <Link href="/admin/smc" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
-                Manage SMC →
-              </Link>
-            </div>
-          </div>
+              <hr className="rule" />
 
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
-              ACTIVE CANTEEN STAFF
-            </div>
-            <div style={{ fontSize: "1.8rem", fontWeight: "bold" }}>
-              {canteenCount?.count ?? 0}
-            </div>
-            <div style={{ marginTop: "6px" }}>
-              <Link href="/admin/canteen" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
-                Manage canteen →
-              </Link>
-            </div>
-          </div>
+              <div className="actions">
+                <Link href="/admin/roster" className="btn btn-sm">
+                  Manage roster
+                </Link>
+                <Link href="/admin/complaints" className="btn btn-sm">
+                  Moderate feed
+                </Link>
+                <Link href="/admin/smc" className="btn btn-sm">
+                  Manage SMC
+                </Link>
+                <Link href="/admin/canteen" className="btn btn-sm">
+                  Manage canteen
+                </Link>
+                <Link href="/admin/logs" className="btn btn-sm">
+                  Inspect logs
+                </Link>
+                <Link href="/admin/gala" className="btn btn-sm">
+                  Manage dates
+                </Link>
+              </div>
+            </section>
 
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
-              ACTIVE LOCKOUTS
-            </div>
-            <div
-              style={{
-                fontSize: "1.8rem",
-                fontWeight: "bold",
-                color: (lockoutCount?.count ?? 0) > 0 ? "var(--fg)" : "#767676",
-              }}
-            >
-              {lockoutCount?.count ?? 0}
-            </div>
-            <div style={{ marginTop: "6px" }}>
-              <Link href="/admin/logs" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
-                Inspect Logs →
-              </Link>
-            </div>
-          </div>
+            <div className="grid">
+              <div className="card stack">
+                <h2>Dining table QR code</h2>
+                <p className="muted small">
+                  Generate printable, high-contrast SVG QR codes for mess tables.
+                </p>
+                <div className="actions">
+                  <Link href="/admin/qr" className="btn">
+                    Print QR code
+                  </Link>
+                </div>
+              </div>
 
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
-              GALA DATES
+              <div className="card stack">
+                <h2>System data exports</h2>
+                <p className="muted small">
+                  Download complete complaints, roster, logs, and audit records in XLSX or PDF.
+                </p>
+                <div className="actions">
+                  <Link href="/admin/export" className="btn">
+                    Download exports
+                  </Link>
+                </div>
+              </div>
             </div>
-            <div style={{ fontSize: "1.8rem", fontWeight: "bold" }}>
-              {galaCount?.count ?? 0}
-            </div>
-            <div style={{ marginTop: "6px" }}>
-              <Link href="/admin/gala" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
-                Manage Dates →
-              </Link>
-            </div>
+
+            <AdminManagePanel
+              admins={allAdmins}
+              isSuperAdmin={session.isSuperAdmin}
+              currentAdminId={session.adminId}
+            />
           </div>
         </div>
-
-        {/* ── Quick Action Cards ──────────────────────────────────── */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-            gap: "12px",
-            marginBottom: "20px",
-          }}
-        >
-          <div className="card" style={{ padding: "16px" }}>
-            <strong style={{ display: "block", marginBottom: "6px" }}>
-              DINING TABLE QR CODE
-            </strong>
-            <p style={{ fontSize: "0.85rem", color: "#767676", marginBottom: "12px" }}>
-              Generate printable, high-contrast SVG QR codes for mess tables.
-            </p>
-            <Link href="/admin/qr" className="btn btn-outline" style={{ display: "inline-block", width: "auto" }}>
-              PRINT QR CODE →
-            </Link>
-          </div>
-
-          <div className="card" style={{ padding: "16px" }}>
-            <strong style={{ display: "block", marginBottom: "6px" }}>
-              SYSTEM DATA EXPORTS
-            </strong>
-            <p style={{ fontSize: "0.85rem", color: "#767676", marginBottom: "12px" }}>
-              Download complete complaints, roster, logs, and audit records in XLSX or PDF.
-            </p>
-            <Link href="/admin/export" className="btn btn-outline" style={{ display: "inline-block", width: "auto" }}>
-              DOWNLOAD EXPORTS →
-            </Link>
-          </div>
-        </div>
-
-        {/* ── Secondary Admins Governance ─────────────────────────── */}
-        <AdminManagePanel
-          admins={allAdmins}
-          isSuperAdmin={session.isSuperAdmin}
-          currentAdminId={session.adminId}
-        />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

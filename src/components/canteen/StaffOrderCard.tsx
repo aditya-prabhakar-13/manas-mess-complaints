@@ -8,10 +8,10 @@ import { formatISTDateTime } from "@/lib/date-utils";
 /**
  * Staff order card (REQ-37, REQ-39): server component shared by the desk and
  * history pages. Shows everything the canteen needs to verify and deliver an
- * order — customer, tap-to-call link, delivery location, items with HALF/FULL
- * portion, total to collect, status timestamps and reject reason.
+ * order: delivery location, items with Half/Full portion, total to collect,
+ * customer with a tap-to-call link, status timestamps and reject reason.
  *
- * The root carries `data-order-id` and (when `showNewTag`) a hidden NEW tag
+ * The root carries `data-order-id` and (when `showNewTag`) a hidden New tag
  * that the desk live-update component reveals. `children` render last (the
  * desk's action forms; history passes nothing). All text is React-escaped.
  */
@@ -21,120 +21,110 @@ interface StaffOrderCardProps {
   children?: ReactNode;
 }
 
-const headerStyle = {
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-  gap: "8px",
+/** Status tag colour: pink for a new order, ink accepted, lime delivered, error otherwise. */
+const STATUS_TAG: Record<string, string> = {
+  placed: "tag tag-pink",
+  accepted: "tag tag-ink",
+  delivered: "tag tag-lime",
+  rejected: "tag tag-error",
+  cancelled: "tag tag-error",
 };
 
-const sectionLabelStyle = { fontSize: "0.85rem", letterSpacing: "0.05em", margin: "12px 0 4px" };
-const lineStyle = { margin: "0 0 4px" };
-const cellStyle = { padding: "4px 0" };
+/** "PLACED" to "Placed": the shared labels are upper case, the UI is sentence case. */
+function sentence(label: string): string {
+  return label.charAt(0) + label.slice(1).toLowerCase();
+}
 
 export function StaffOrderCard({ order, showNewTag = false, children }: StaffOrderCardProps) {
   const tel = telHref(order.phone);
 
-  const timestamps: Array<{ label: string; at: Date }> = [];
-  if (order.acceptedAt) timestamps.push({ label: "ACCEPTED", at: order.acceptedAt });
-  if (order.deliveredAt) timestamps.push({ label: "DELIVERED", at: order.deliveredAt });
-  if (order.rejectedAt) timestamps.push({ label: "REJECTED", at: order.rejectedAt });
-  if (order.cancelledAt) timestamps.push({ label: "CANCELLED", at: order.cancelledAt });
+  const timestamps: Array<{ label: string; at: Date }> = [{ label: "Placed", at: order.placedAt }];
+  if (order.acceptedAt) timestamps.push({ label: "Accepted", at: order.acceptedAt });
+  if (order.deliveredAt) timestamps.push({ label: "Delivered", at: order.deliveredAt });
+  if (order.rejectedAt) timestamps.push({ label: "Rejected", at: order.rejectedAt });
+  if (order.cancelledAt) timestamps.push({ label: "Cancelled", at: order.cancelledAt });
 
   return (
     <div className="card" {...{ [ORDER_ID_ATTR]: order.id }}>
-      <div className="card-header" style={headerStyle}>
-        <span>
-          {formatOrderNumber(order.id)}
+      <div className="card-head">
+        <div className="row">
+          <h3>Order {formatOrderNumber(order.id)}</h3>
           {showNewTag && (
-            <span
-              className={NEW_TAG_CLASS}
-              style={{
-                display: "none",
-                marginLeft: 8,
-                padding: "0 6px",
-                background: "var(--fg)",
-                color: "var(--bg)",
-              }}
-            >
-              NEW
+            <span className={`${NEW_TAG_CLASS} tag tag-lime`} style={{ display: "none" }}>
+              New
             </span>
           )}
+        </div>
+        <span className={STATUS_TAG[order.status] ?? "tag"}>
+          {sentence(orderStatusLabel(order.status))}
         </span>
-        <strong>{orderStatusLabel(order.status)}</strong>
       </div>
 
-      <p style={{ ...lineStyle, fontSize: "0.9rem" }}>
-        PLACED {formatISTDateTime(order.placedAt)} IST
-      </p>
-
-      {/* ── Customer ─────────────────────────────────────────── */}
-      <div style={sectionLabelStyle}>CUSTOMER</div>
-      <p style={lineStyle}>
-        {order.nameSnapshot} · {order.rollNumber}
-      </p>
-      {tel !== null ? (
-        <a
-          className="btn"
-          href={tel}
-          style={{
-            minHeight: 48,
-            textDecoration: "none",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            margin: "4px 0 8px",
-          }}
-        >
-          CALL CUSTOMER {order.phone}
-        </a>
-      ) : (
-        <p style={lineStyle}>MOBILE {order.phone}</p>
-      )}
-
-      {/* ── Delivery ─────────────────────────────────────────── */}
-      <div style={sectionLabelStyle}>DELIVERY</div>
-      <p style={lineStyle}>DELIVER TO {order.blockRoomSnapshot}</p>
-      {order.deliveryNote && (
-        <p style={{ ...lineStyle, fontSize: "0.9rem" }}>NOTE: {order.deliveryNote}</p>
-      )}
-
-      {/* ── Items ────────────────────────────────────────────── */}
-      <div style={sectionLabelStyle}>ITEMS</div>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <tbody>
-          {order.items.map((item, i) => (
-            <tr key={i}>
-              <td style={cellStyle}>
-                {portionLabel(item.portion)} {item.itemNameSnapshot} × {item.quantity}
-              </td>
-              <td style={{ ...cellStyle, textAlign: "right", whiteSpace: "nowrap" }}>
-                {formatInr(item.unitPrice * item.quantity)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p style={{ margin: "8px 0 4px" }}>
-        <strong>COLLECT {formatInr(order.totalAmount)}</strong>
-      </p>
-      <p style={{ ...lineStyle, fontSize: "0.9rem" }}>PAY ON DELIVERY (CASH)</p>
-
-      {/* ── Status timestamps ────────────────────────────────── */}
-      {timestamps.length > 0 && (
-        <div style={{ marginTop: "8px" }}>
-          {timestamps.map((t) => (
-            <p key={t.label} style={{ ...lineStyle, fontSize: "0.9rem" }}>
-              {t.label} {formatISTDateTime(t.at)} IST
-            </p>
-          ))}
+      <div className="stack">
+        {/* ── Delivery ─────────────────────────────────────────── */}
+        <div>
+          <p className="small muted">Deliver to</p>
+          <p className="figure">{order.blockRoomSnapshot}</p>
         </div>
-      )}
-      {order.rejectReason && (
-        <p style={{ ...lineStyle, fontSize: "0.9rem" }}>REASON: {order.rejectReason}</p>
-      )}
 
-      {children}
+        {/* ── Items ────────────────────────────────────────────── */}
+        <div>
+          <ul className="lines">
+            {order.items.map((item, i) => (
+              <li key={i}>
+                <span>
+                  {sentence(portionLabel(item.portion))} {item.itemNameSnapshot} × {item.quantity}
+                </span>
+                <span className="amt">{formatInr(item.unitPrice * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="total">
+            <span>
+              <span className="strong">Collect</span>
+              <span className="small muted"> Pay on delivery (cash)</span>
+            </span>
+            <span className="figure">{formatInr(order.totalAmount)}</span>
+          </div>
+        </div>
+
+        {/* ── Customer ─────────────────────────────────────────── */}
+        <div className="stack">
+          <p className="row">
+            <span className="strong">{order.nameSnapshot}</span>
+            <span className="mono">{order.rollNumber}</span>
+          </p>
+          {tel !== null ? (
+            <a className="btn btn-block" href={tel}>
+              Call customer {order.phone}
+            </a>
+          ) : (
+            <p>Mobile {order.phone}</p>
+          )}
+          {order.deliveryNote && (
+            <p className="small">
+              <span className="strong">Note:</span> {order.deliveryNote}
+            </p>
+          )}
+        </div>
+
+        {/* ── Status timestamps (IST) ──────────────────────────── */}
+        <dl className="kv small">
+          {timestamps.map((t) => (
+            <div key={t.label}>
+              <dt>{t.label}</dt>
+              <dd>{formatISTDateTime(t.at)} IST</dd>
+            </div>
+          ))}
+        </dl>
+        {order.rejectReason && (
+          <p className="small">
+            <span className="strong">Reason:</span> {order.rejectReason}
+          </p>
+        )}
+
+        {children}
+      </div>
     </div>
   );
 }

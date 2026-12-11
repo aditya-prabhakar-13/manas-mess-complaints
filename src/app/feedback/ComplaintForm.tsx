@@ -23,47 +23,23 @@ export function ComplaintForm({ mealOptions, isGalaDay }: ComplaintFormProps) {
       {/* ── Error Banner ────────────────────────────────────────────── */}
       {state.error && (
         <div className="alert alert-error" role="alert">
-          <div style={{ fontWeight: "bold", marginBottom: "4px" }}>
-            [ERROR]
-          </div>
-          <div>{state.error}</div>
+          {state.error}
         </div>
       )}
 
       {/* ── Meal Selection ─────────────────────────────────────────── */}
-      <fieldset className="field" style={{ border: "none", padding: 0 }}>
-        <legend
-          style={{
-            fontSize: "0.95rem",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            fontWeight: "bold",
-            marginBottom: "8px",
-          }}
-        >
-          SELECT MEAL
-        </legend>
+      <fieldset className="field">
+        <legend>Select meal</legend>
 
         {isGalaDay && (
-          <div
-            style={{
-              padding: "6px 10px",
-              border: "var(--border)",
-              backgroundColor: "var(--fg)",
-              color: "var(--bg)",
-              fontSize: "0.85rem",
-              fontWeight: "bold",
-              marginBottom: "8px",
-              letterSpacing: "0.05em",
-            }}
-          >
-            ★ GALA DINNER ACTIVE TODAY — DINNER IS REPLACED
-          </div>
+          <p className="alert alert-success small">
+            Gala dinner active today: dinner is replaced.
+          </p>
         )}
 
-        <div className="radio-group">
+        <div className="seg">
           {mealOptions.map((option, idx) => (
-            <label key={option.id} className="radio-label">
+            <label key={option.id}>
               <input
                 type="radio"
                 name="meal"
@@ -71,21 +47,8 @@ export function ComplaintForm({ mealOptions, isGalaDay }: ComplaintFormProps) {
                 defaultChecked={idx === 0}
                 required
               />
-              <span>
-                {option.label}
-                {option.isGala && (
-                  <span
-                    style={{
-                      marginLeft: "8px",
-                      fontSize: "0.8rem",
-                      border: "1px solid currentColor",
-                      padding: "1px 6px",
-                    }}
-                  >
-                    SPECIAL
-                  </span>
-                )}
-              </span>
+              {option.label}
+              {option.isGala && <span className="tag tag-pink">Special</span>}
             </label>
           ))}
         </div>
@@ -93,7 +56,7 @@ export function ComplaintForm({ mealOptions, isGalaDay }: ComplaintFormProps) {
 
       {/* ── Complaint Text Area ─────────────────────────────────────── */}
       <div className="field">
-        <label htmlFor="complaint-text">COMPLAINT DETAILS</label>
+        <label htmlFor="complaint-text">Complaint details</label>
         <textarea
           id="complaint-text"
           name="text"
@@ -101,26 +64,14 @@ export function ComplaintForm({ mealOptions, isGalaDay }: ComplaintFormProps) {
           minLength={10}
           maxLength={2000}
           required
-          placeholder="Describe the issue with the mess food in detail (quality, taste, hygiene, quantity, foreign objects, cold food, etc.)..."
+          placeholder="Describe the issue with the mess food in detail (quality, taste, hygiene, quantity, foreign objects, cold food, etc.)"
           onChange={(e) => setCharCount(e.target.value.length)}
         />
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontSize: "0.85rem",
-            marginTop: "4px",
-            color: "var(--fg)",
-          }}
-        >
-          <span style={{ color: "#767676" }}>Min 10, max 2000 chars</span>
+        <div className="counter">
+          <span>Min 10, max 2000 chars</span>
           <span
             id="char-counter-display"
-            style={{
-              fontWeight: "bold",
-              color: charCount < 10 || charCount > 2000 ? "#767676" : "var(--fg)",
-            }}
+            className={charCount < 10 || charCount > 2000 ? undefined : "is-ok"}
           >
             <span id="char-count">{charCount}</span> / 2000
           </span>
@@ -128,31 +79,18 @@ export function ComplaintForm({ mealOptions, isGalaDay }: ComplaintFormProps) {
       </div>
 
       {/* ── Honeypot Anti-Spam Trap ─────────────────────────────────── */}
-      <div
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          opacity: 0,
-          pointerEvents: "none",
-        }}
-        aria-hidden="true"
-      >
-        <input
-          type="text"
-          name="website"
-          tabIndex={-1}
-          autoComplete="off"
-        />
+      <div className="visually-hidden" aria-hidden="true">
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
       {/* ── Submit Button ───────────────────────────────────────────── */}
       <button
         type="submit"
-        className="btn"
+        className="btn btn-primary btn-block"
         disabled={isPending}
-        style={{ minHeight: "48px", marginTop: "8px" }}
+        aria-busy={isPending}
       >
-        {isPending ? "RECORDING COMPLAINT..." : "SUBMIT COMPLAINT"}
+        {isPending ? "Recording complaint…" : "Submit complaint"}
       </button>
 
       {/* ── Inline Vanilla Micro-Counter (<200 bytes fallback) ───────── */}

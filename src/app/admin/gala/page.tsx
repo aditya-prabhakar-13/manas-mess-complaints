@@ -20,20 +20,20 @@ export default async function AdminGalaPage() {
     .orderBy(desc(galaDates.galaDate));
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "800px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">ADMINISTRATION — GALA DINNER DATES</div>
+    <>
+      <AdminNav currentPath="/admin/gala" session={session} />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
+            <div>
+              <h1>Gala dinner dates</h1>
+            </div>
+          </div>
+
+          {/* Gala dates list and schedule form */}
+          <GalaDateList dates={allGalaDates} />
         </div>
-
-        {/* ── Navigation ──────────────────────────────────────────── */}
-        <AdminNav currentPath="/admin/gala" session={session} />
-
-        {/* ── Gala Dates List & Schedule Form ─────────────────────── */}
-        <GalaDateList dates={allGalaDates} />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

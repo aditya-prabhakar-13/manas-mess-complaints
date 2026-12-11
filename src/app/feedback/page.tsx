@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getBoarderSession } from "@/lib/auth";
 import { logoutBoarderAction } from "@/actions/boarder-auth";
 import { db } from "@/db";
@@ -7,6 +6,7 @@ import { students } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { computeYearOfStudy } from "@/lib/date-utils";
 import { isGalaDinnerDate, getAvailableMeals } from "@/lib/gala";
+import { TopBar } from "@/components/TopBar";
 import { ComplaintForm } from "./ComplaintForm";
 
 export const dynamic = "force-dynamic";
@@ -32,112 +32,60 @@ export default async function FeedbackPage() {
   const mealOptions = getAvailableMeals(isGalaDay);
 
   return (
-    <main className="page">
-      <div className="container" style={{ maxWidth: "560px" }}>
-        {/* ── Banner ──────────────────────────────────────────────── */}
-        <div className="banner">
-          <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">MESS COMPLAINT PORTAL</div>
-        </div>
-
-        {/* ── Boarder Info & Logout Header ────────────────────────── */}
-        <div className="card">
-          <div className="card-header">
-            <span>BOARDER DETAILS (READ-ONLY)</span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "10px",
-              fontSize: "0.95rem",
-              marginBottom: "12px",
-            }}
-          >
+    <>
+      <TopBar
+        area="Mess complaint portal"
+        links={[{ href: "/", label: "Home" }, { href: "/canteen", label: "Canteen", plain: true }]}
+        logout={logoutBoarderAction}
+      />
+      <main id="main" className="page">
+        <div className="wrap wrap-m">
+          <div className="page-head">
             <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                NAME
-              </span>
-              <strong>{session.name}</strong>
-            </div>
-
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                ROLL NUMBER
-              </span>
-              <strong>{session.rollNumber}</strong>
-            </div>
-
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                ROOM
-              </span>
-              <strong>{session.blockRoom}</strong>
-            </div>
-
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                YEAR OF STUDY
-              </span>
-              <strong>{yearLabel}</strong>
+              <h1>New complaint</h1>
+              <p>Goes to the Services Managing Committee (SMC) for review.</p>
             </div>
           </div>
 
-          <div
-            style={{
-              fontSize: "0.85rem",
-              borderTop: "1px dashed #767676",
-              paddingTop: "8px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span style={{ color: "#767676" }}>{course}</span>
-            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-              <Link
-                href="/"
-                className="btn btn-outline"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textDecoration: "none",
-                  minHeight: "32px",
-                  padding: "4px 12px",
-                  fontSize: "0.85rem",
-                  width: "auto",
-                }}
-              >
-                ← HOME
-              </Link>
-              <form action={logoutBoarderAction} style={{ width: "auto" }}>
-                <button
-                  type="submit"
-                  className="btn btn-outline"
-                  style={{
-                    minHeight: "32px",
-                    padding: "4px 12px",
-                    fontSize: "0.85rem",
-                    width: "auto",
-                  }}
-                >
-                  LOG OUT
-                </button>
-              </form>
-            </div>
+          <div className="split">
+            <section className="card" aria-labelledby="complaint-title">
+              <div className="card-head">
+                <h2 id="complaint-title">New complaint submission</h2>
+              </div>
+              <ComplaintForm mealOptions={mealOptions} isGalaDay={isGalaDay} />
+            </section>
+
+            <section className="panel" aria-labelledby="boarder-title">
+              <div className="card-head">
+                <h2 id="boarder-title">Boarder details</h2>
+                <span className="tag">Read only</span>
+              </div>
+              <dl className="kv">
+                <div>
+                  <dt>Name</dt>
+                  <dd>{session.name}</dd>
+                </div>
+                <div>
+                  <dt>Roll number</dt>
+                  <dd className="num">{session.rollNumber}</dd>
+                </div>
+                <div>
+                  <dt>Room</dt>
+                  <dd>{session.blockRoom}</dd>
+                </div>
+                <div>
+                  <dt>Year of study</dt>
+                  <dd>{yearLabel}</dd>
+                </div>
+                <div>
+                  <dt>Course</dt>
+                  <dd>{course}</dd>
+                </div>
+              </dl>
+            </section>
           </div>
         </div>
-
-        {/* ── Complaint Form Card ─────────────────────────────────── */}
-        <div className="card">
-          <div className="card-header">
-            <span>NEW COMPLAINT SUBMISSION</span>
-          </div>
-          <ComplaintForm mealOptions={mealOptions} isGalaDay={isGalaDay} />
-        </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

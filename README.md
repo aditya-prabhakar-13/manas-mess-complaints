@@ -9,7 +9,7 @@
 [![Infra Cost](https://img.shields.io/badge/Infra_Cost-$0.00_Zero_Recurring-black?style=flat)](#zero-cost-serverless-architecture)
 [![License](https://img.shields.io/badge/License-MIT-black?style=flat)](LICENSE)
 
-> **High-speed, zero-cost, 1-bit retro mess complaint management portal engineered for Manas Hostel, Indian Institute of Technology (IIT) Guwahati.**  
+> **High-speed, zero-cost mess complaint and canteen ordering management portal engineered for Manas Hostel, Indian Institute of Technology (IIT) Guwahati.**  
 > Built for instant dining-table QR code scanning by hostel boarders, active review and archival by the Services Managing Committee (SMC), and full administrative governance by Hostel Management.
 
 ---
@@ -80,7 +80,7 @@ The **Manas Mess Complaint Portal** provides a frictionless table-side feedback 
 ```
 
 1. **Zero Recurring Infrastructure Cost**: Runs 100% on the free tiers of **Vercel** (Hobby) and **Neon Serverless PostgreSQL** (via HTTP pooling). Requires **no Redis**, **no external workers**, and **no paid third-party add-ons**. All rate limiting, lockouts, and counters reside directly in indexed PostgreSQL tables.
-2. **Strict 1-Bit Pixel Terminal Aesthetic**: Handcrafted retro terminal visual design adhering to pure `#000000`, `#ffffff`, and `#767676` (muted/disabled only), hard 2px borders, `0px` border-radius, high-contrast offset shadows (`3px 3px 0px #000`), and classic **Times New Roman** serif typography.
+2. **Sticker Design System**: A warm off-white sheet, warm black ink, hot pink for actions and lime for marks, raised cards with a white die-cut edge on a hard offset shadow, and system faces only (no web fonts, so boarder routes stay under the 50 KB budget). The locked system is documented in [`DESIGN.md`](DESIGN.md); every token lives in `src/app/globals.css`.
 3. **Extreme Client-Side Performance (< 50 KB Budget)**: Critical student route assets (HTML + CSS + Form JS + Font) transfer in under **38.2 KB**, delivering instant interaction and perfect Lighthouse performance on weak dining hall mobile connections.
 4. **Data Immutability & Forensic Integrity**: Every complaint records an immutable snapshot of student details (name, course, academic year of study, block-room) at submission time. Historical records remain tamper-proof even when residents change rooms or update roster records.
 
@@ -257,7 +257,7 @@ The application partitions functionality into **four authenticated user planes**
 | Path | Methods | Middleware Guard | Description |
 |---|---|---|---|
 | [`/canteen/login`](src/app/canteen/login/page.tsx) | `GET` | Public (redirects to the desk if authenticated) | Canteen staff sign-in with an admin-issued username and password. |
-| [`/canteen/desk`](src/app/canteen/desk/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Live order queue: refreshes about every 15 s while visible, highlights new orders, beeps after ENABLE SOUND; Accept / Deliver / Reject, CALL CUSTOMER and the Open/Closed switch. |
+| [`/canteen/desk`](src/app/canteen/desk/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Live order queue: refreshes about every 15 s while visible, highlights new orders, beeps after ENABLE SOUND; Accept / Deliver / Reject, Call customer and the Open/Closed switch. |
 | [`/canteen/history`](src/app/canteen/history/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Past orders, 25 per page, with status and IST date filters. |
 | [`/canteen/menu`](src/app/canteen/menu/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Menu editor: add or edit items, full and optional half prices, in-stock and hidden flags. |
 
@@ -314,7 +314,7 @@ The application partitions functionality into **four authenticated user planes**
 #### `GET /done`
 - **Component**: [`src/app/done/page.tsx`](src/app/done/page.tsx)
 - **Access**: Protected. Requires valid `boarder_session` cookie.
-- **UI Presentation**: Displays success acknowledgment box in 1-bit typography, with options to *"Submit Another Complaint"* (`/`) or *"Logout"* (triggers `logoutBoarderAction`).
+- **UI Presentation**: Displays a success acknowledgment card, with options to *"Submit Another Complaint"* (`/`) or *"Logout"* (triggers `logoutBoarderAction`).
 
 ---
 
@@ -715,7 +715,7 @@ manas-mess-complaints/
 │   │   ├── done/                   # Boarder submission confirmation
 │   │   ├── login/                  # Boarder authentication page
 │   │   ├── smc/                    # SMC review feed & archive pages
-│   │   ├── globals.css             # 1-bit monochrome design tokens
+│   │   ├── globals.css             # Sticker design tokens, base and components
 │   │   ├── layout.tsx              # Root HTML wrapper with Times New Roman typography
 │   │   └── page.tsx                # Boarder complaint submission form
 │   ├── db/
@@ -848,7 +848,7 @@ npm run build
 | [`tests/admin-export.test.ts`](tests/admin-export.test.ts) | Full system backup endpoints (complaints, roster, audit, logs) in XLSX and PDF. |
 | [`tests/security-hardening.test.ts`](tests/security-hardening.test.ts) | Security headers (HSTS, strict CSP), edge route defense, CSRF origin checks, and race conditions. |
 | [`tests/acceptance-criteria.test.ts`](tests/acceptance-criteria.test.ts) | End-to-end verification of all 12 SPEC Success Criteria. |
-| [`tests/bundle-performance.test.ts`](tests/bundle-performance.test.ts) | Font and critical-asset size budgets, 1-bit palette tokens, zero rounded corners. |
+| [`tests/bundle-performance.test.ts`](tests/bundle-performance.test.ts) | Font and critical-asset size budgets, design tokens declared, every radius a token. |
 | [`tests/env-validation.test.ts`](tests/env-validation.test.ts) | Production env validation, plus docs consistency: every env var in `src/` is in `.env.example` and every migration is named in `DEPLOYMENT.md`. |
 | [`tests/home-routing.test.ts`](tests/home-routing.test.ts) | Middleware guards for the home chooser `/`, `/feedback` and the student canteen routes, plus CSRF checks on them. |
 | [`tests/canteen-auth.test.ts`](tests/canteen-auth.test.ts) | Canteen staff session, middleware guards on staff routes and cross-role cookie isolation. |

@@ -22,135 +22,96 @@ export function GalaDateList({ dates }: GalaDateListProps) {
   );
 
   return (
-    <div>
-      {/* ── Schedule New Gala Date Form ───────────────────────────── */}
-      <div className="card" style={{ padding: "16px 20px", marginBottom: "20px" }}>
-        <div
-          style={{
-            fontSize: "1rem",
-            fontWeight: "bold",
-            marginBottom: "10px",
-            paddingBottom: "8px",
-            borderBottom: "var(--border)",
-          }}
-        >
-          SCHEDULE SPECIAL GALA DINNER
+    <div className="stack-l">
+      {/* Schedule a new gala date */}
+      <section className="panel">
+        <div className="card-head">
+          <h2>Schedule special gala dinner</h2>
         </div>
 
-        <p style={{ fontSize: "0.85rem", color: "#767676", marginBottom: "14px" }}>
-          On scheduled Gala dates, Dinner is dynamically replaced by Gala Dinner in the boarder complaint form and backend validation.
-        </p>
+        <div className="stack">
+          <p className="muted small">
+            On scheduled Gala dates, Dinner is dynamically replaced by Gala Dinner in the boarder complaint form and backend validation.
+          </p>
 
-        <form action={addAction} className="form" style={{ maxWidth: "480px" }}>
-          {addState.error && <div className="alert alert-error">{addState.error}</div>}
-          {addState.success && (
-            <div className="alert alert-success">
-              Gala Dinner date scheduled successfully.
+          <form action={addAction} className="form" style={{ maxWidth: "30rem" }}>
+            {addState.error && <div className="alert alert-error">{addState.error}</div>}
+            {addState.success && (
+              <div className="alert alert-success">
+                Gala Dinner date scheduled successfully.
+              </div>
+            )}
+
+            <div className="field">
+              <label htmlFor="gala-date">Gala dinner date (YYYY-MM-DD)</label>
+              <input
+                id="gala-date"
+                name="galaDate"
+                type="date"
+                required
+              />
             </div>
-          )}
 
-          <div className="field">
-            <label htmlFor="gala-date">GALA DINNER DATE (YYYY-MM-DD)</label>
-            <input
-              id="gala-date"
-              name="galaDate"
-              type="date"
-              required
-              style={{
-                fontFamily: "inherit",
-                fontSize: "1rem",
-                padding: "8px",
-              }}
-            />
-          </div>
+            <div className="field">
+              <label htmlFor="gala-desc">Description (optional)</label>
+              <input
+                id="gala-desc"
+                name="description"
+                type="text"
+                placeholder="e.g. Diwali Special Gala Dinner, Farewell Feast"
+              />
+            </div>
 
-          <div className="field">
-            <label htmlFor="gala-desc">DESCRIPTION (OPTIONAL)</label>
-            <input
-              id="gala-desc"
-              name="description"
-              type="text"
-              placeholder="e.g. Diwali Special Gala Dinner, Farewell Feast"
-            />
-          </div>
+            <div className="actions">
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isAdding}
+              >
+                {isAdding ? "Saving..." : "Add gala dinner date"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
 
-          <button
-            type="submit"
-            className="btn"
-            disabled={isAdding}
-            style={{ width: "auto", minHeight: "38px", padding: "6px 20px" }}
-          >
-            {isAdding ? "SAVING..." : "+ ADD GALA DINNER DATE"}
-          </button>
-        </form>
-      </div>
-
-      {/* ── Scheduled Dates Table ─────────────────────────────────── */}
-      <div className="card" style={{ padding: "16px 20px" }}>
-        <div
-          style={{
-            fontSize: "1rem",
-            fontWeight: "bold",
-            marginBottom: "12px",
-            paddingBottom: "8px",
-            borderBottom: "var(--border)",
-          }}
-        >
-          SCHEDULED GALA DATES ({dates.length})
+      {/* Scheduled dates */}
+      <section className="card">
+        <div className="card-head">
+          <h2>Scheduled gala dates ({dates.length})</h2>
         </div>
 
         {dates.length === 0 ? (
-          <div style={{ padding: "30px 0", textAlign: "center", color: "#767676" }}>
-            [NO GALA DINNER DATES SCHEDULED]
-          </div>
+          <div className="empty">No gala dinner dates scheduled.</div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: "0.85rem",
-              }}
-            >
+          <div className="table-wrap">
+            <table>
               <thead>
-                <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-                  <th style={{ padding: "8px 6px" }}>DATE (IST)</th>
-                  <th style={{ padding: "8px 6px" }}>DESCRIPTION</th>
-                  <th style={{ padding: "8px 6px" }}>ADDED ON</th>
-                  <th style={{ padding: "8px 6px", textAlign: "right" }}>ACTION</th>
+                <tr>
+                  <th scope="col">Date (IST)</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Added on</th>
+                  <th scope="col" className="right">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {dates.map((d) => (
-                  <tr
-                    key={d.id}
-                    style={{
-                      borderBottom: "1px solid #222222",
-                    }}
-                  >
-                    <td style={{ padding: "8px 6px" }}>
-                      <strong style={{ fontSize: "0.95rem" }}>{d.galaDate}</strong>
+                  <tr key={d.id}>
+                    <td className="nowrap">
+                      <strong>{d.galaDate}</strong>
                     </td>
-                    <td style={{ padding: "8px 6px" }}>
-                      {d.description || <span style={{ color: "#767676" }}>—</span>}
+                    <td>
+                      {d.description || <span className="muted">No description</span>}
                     </td>
-                    <td style={{ padding: "8px 6px", color: "#767676" }}>
-                      {formatISTDateTime(d.createdAt)}
-                    </td>
-                    <td style={{ padding: "8px 6px", textAlign: "right" }}>
-                      <form action={removeGalaDateAction} style={{ display: "inline" }}>
+                    <td className="muted nowrap">{formatISTDateTime(d.createdAt)}</td>
+                    <td className="right">
+                      <form action={removeGalaDateAction}>
                         <input type="hidden" name="dateId" value={d.id} />
                         <button
                           type="submit"
-                          className="btn btn-outline"
-                          style={{
-                            minHeight: "26px",
-                            padding: "2px 8px",
-                            fontSize: "0.75rem",
-                            width: "auto",
-                          }}
+                          className="btn btn-danger btn-sm"
                         >
-                          DELETE
+                          Delete
                         </button>
                       </form>
                     </td>
@@ -160,7 +121,7 @@ export function GalaDateList({ dates }: GalaDateListProps) {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

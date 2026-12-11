@@ -494,7 +494,7 @@ async function runTests() {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  section('V2-9 "Student canteen pages stay within the boarder budget (<50 KB transfer, near-zero JS) with the 1-bit pixel aesthetic."');
+  section('V2-9 "Student canteen pages stay within the boarder budget (<50 KB transfer, near-zero JS) with the tokenised design system."');
   for (const rel of [
     "src/app/canteen/page.tsx",
     "src/app/canteen/checkout/page.tsx",
@@ -505,7 +505,7 @@ async function runTests() {
   }
   assert(runsSuite("bundle-performance"), "npm test runs tests/bundle-performance.test.ts (detailed budget audit)");
   const css = read("src/app/globals.css");
-  assert(css.includes("--bg: #ffffff") && css.includes("--fg: #000000"), "1-bit palette tokens (--bg #ffffff, --fg #000000) unchanged");
+  assert(css.includes("--color-paper:") && css.includes("--color-ink:"), "Design-system palette tokens (--color-paper, --color-ink) declared");
 
   // ═══════════════════════════════════════════════════════════════════════════
   section("Negative sanity checks (the matchers above can fail)");

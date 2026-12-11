@@ -15,15 +15,13 @@ export function CanteenLoginForm() {
     <form action={action} className="form">
       {state.error && (
         <div className="alert alert-error" role="alert">
-          <div style={{ fontWeight: "bold", marginBottom: "4px" }}>
-            [LOGIN ERROR]
-          </div>
-          <div>{state.error}</div>
+          <strong>Login error</strong>
+          <span>{state.error}</span>
         </div>
       )}
 
       <div className="field">
-        <label htmlFor="canteen-username">USERNAME</label>
+        <label htmlFor="canteen-username">Username</label>
         <input
           id="canteen-username"
           type="text"
@@ -37,7 +35,7 @@ export function CanteenLoginForm() {
       </div>
 
       <div className="field">
-        <label htmlFor="canteen-password">PASSWORD</label>
+        <label htmlFor="canteen-password">Password</label>
         <input
           id="canteen-password"
           type="password"
@@ -50,11 +48,10 @@ export function CanteenLoginForm() {
 
       <button
         type="submit"
-        className="btn"
+        className="btn btn-primary btn-block"
         disabled={isPending}
-        style={{ minHeight: "48px", marginTop: "8px" }}
       >
-        {isPending ? "AUTHENTICATING..." : "CANTEEN LOGIN"}
+        {isPending ? "Authenticating…" : "Canteen login"}
       </button>
     </form>
   );

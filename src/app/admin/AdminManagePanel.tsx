@@ -30,98 +30,53 @@ export function AdminManagePanel({
   const canAddSecondary = isSuperAdmin && activeCount < 3;
 
   return (
-    <div className="card" style={{ marginTop: "24px", padding: "16px 20px" }}>
-      <div
-        style={{
-          fontSize: "1rem",
-          fontWeight: "bold",
-          marginBottom: "12px",
-          paddingBottom: "8px",
-          borderBottom: "var(--border)",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-      >
-        <span>ADMINISTRATOR ACCOUNTS ({activeCount}/3 ACTIVE)</span>
-        <span style={{ fontSize: "0.8rem", color: "#767676", fontWeight: "normal" }}>
-          MAX 1 SUPER ADMIN + 2 SECONDARY ADMINS
-        </span>
+    <section className="card">
+      <div className="card-head">
+        <h2>Administrator accounts ({activeCount}/3 active)</h2>
+        <span className="muted small">Max 1 super admin + 2 secondary admins</span>
       </div>
 
-      {/* ── Admin Accounts Table ────────────────────────────────────── */}
-      <div style={{ overflowX: "auto", marginBottom: "20px" }}>
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            fontSize: "0.85rem",
-          }}
-        >
+      <div className="table-wrap">
+        <table>
           <thead>
-            <tr style={{ borderBottom: "var(--border)", textAlign: "left" }}>
-              <th style={{ padding: "8px 6px" }}>ID</th>
-              <th style={{ padding: "8px 6px" }}>USERNAME</th>
-              <th style={{ padding: "8px 6px" }}>ROLE</th>
-              <th style={{ padding: "8px 6px" }}>STATUS</th>
-              <th style={{ padding: "8px 6px", textAlign: "right" }}>ACTION</th>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th className="right">Action</th>
             </tr>
           </thead>
           <tbody>
             {admins.map((admin) => (
-              <tr
-                key={admin.id}
-                style={{
-                  borderBottom: "1px solid #333333",
-                  backgroundColor: admin.isActive ? "transparent" : "#111111",
-                }}
-              >
-                <td style={{ padding: "8px 6px" }}>#{admin.id}</td>
-                <td style={{ padding: "8px 6px" }}>
+              <tr key={admin.id} className={admin.isActive ? undefined : "muted"}>
+                <td className="num">#{admin.id}</td>
+                <td>
                   <strong>{admin.username}</strong>
                   {admin.id === currentAdminId && (
-                    <span style={{ color: "#767676", marginLeft: "6px" }}>(you)</span>
+                    <span className="muted"> (you)</span>
                   )}
                 </td>
-                <td style={{ padding: "8px 6px" }}>
+                <td>
                   {admin.isSuperAdmin ? (
-                    <span
-                      style={{
-                        border: "1px solid var(--fg)",
-                        padding: "1px 6px",
-                        fontSize: "0.75rem",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      SUPER ADMIN
-                    </span>
+                    <span className="tag tag-ink">Super admin</span>
                   ) : (
-                    <span>SECONDARY</span>
+                    <span>Secondary</span>
                   )}
                 </td>
-                <td style={{ padding: "8px 6px" }}>
+                <td>
                   {admin.isActive ? (
-                    <span style={{ color: "var(--fg)" }}>[ACTIVE]</span>
+                    <span className="tag tag-lime">Active</span>
                   ) : (
-                    <span style={{ color: "#767676" }}>[DEACTIVATED]</span>
+                    <span className="tag">Deactivated</span>
                   )}
                 </td>
-                <td style={{ padding: "8px 6px", textAlign: "right" }}>
+                <td className="right">
                   {isSuperAdmin && !admin.isSuperAdmin && admin.isActive && (
-                    <form action={deactivateAdminAction} style={{ display: "inline" }}>
+                    <form action={deactivateAdminAction}>
                       <input type="hidden" name="adminId" value={admin.id} />
-                      <button
-                        type="submit"
-                        className="btn btn-outline"
-                        style={{
-                          minHeight: "28px",
-                          padding: "2px 8px",
-                          fontSize: "0.75rem",
-                          width: "auto",
-                        }}
-                      >
-                        DEACTIVATE
+                      <button type="submit" className="btn btn-sm btn-danger">
+                        Deactivate
                       </button>
                     </form>
                   )}
@@ -132,75 +87,66 @@ export function AdminManagePanel({
         </table>
       </div>
 
-      {/* ── Provision Secondary Admin Form ─────────────────────────── */}
       {isSuperAdmin && (
-        <div
-          style={{
-            borderTop: "var(--border)",
-            paddingTop: "16px",
-          }}
-        >
-          <div
-            style={{
-              fontSize: "0.9rem",
-              fontWeight: "bold",
-              marginBottom: "10px",
-            }}
-          >
-            PROVISION SECONDARY ADMIN
+        <>
+          <hr className="rule" />
+          <div className="stack">
+            <h3>Provision secondary admin</h3>
+
+            {!canAddSecondary ? (
+              <p className="muted small">
+                Admin capacity reached. Maximum 3 active admins permitted.
+              </p>
+            ) : (
+              <form action={createAction} className="form">
+                {createState.error && (
+                  <div className="alert alert-error" role="alert">
+                    {createState.error}
+                  </div>
+                )}
+                {createState.success && (
+                  <div className="alert alert-success" role="status">
+                    Secondary admin created successfully.
+                  </div>
+                )}
+
+                <div className="field">
+                  <label htmlFor="sec-username">New admin username</label>
+                  <input
+                    id="sec-username"
+                    name="username"
+                    type="text"
+                    required
+                    placeholder="e.g. warden_manas"
+                  />
+                </div>
+
+                <div className="field">
+                  <label htmlFor="sec-password">Password</label>
+                  <input
+                    id="sec-password"
+                    name="password"
+                    type="password"
+                    required
+                    placeholder="Min 6 characters"
+                  />
+                </div>
+
+                <div className="actions">
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={isCreating}
+                    aria-busy={isCreating}
+                  >
+                    {isCreating ? "Creating..." : "Create secondary admin"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
-
-          {!canAddSecondary ? (
-            <div style={{ color: "#767676", fontSize: "0.85rem" }}>
-              [ADMIN CAPACITY REACHED — MAXIMUM 3 ACTIVE ADMINS PERMITTED]
-            </div>
-          ) : (
-            <form action={createAction} className="form" style={{ maxWidth: "400px" }}>
-              {createState.error && (
-                <div className="alert alert-error">
-                  {createState.error}
-                </div>
-              )}
-              {createState.success && (
-                <div className="alert alert-success">
-                  Secondary admin created successfully.
-                </div>
-              )}
-
-              <div className="field">
-                <label htmlFor="sec-username">NEW ADMIN USERNAME</label>
-                <input
-                  id="sec-username"
-                  name="username"
-                  type="text"
-                  required
-                  placeholder="e.g. warden_manas"
-                />
-              </div>
-
-              <div className="field">
-                <label htmlFor="sec-password">PASSWORD</label>
-                <input
-                  id="sec-password"
-                  name="password"
-                  type="password"
-                  required
-                  placeholder="Min 6 characters"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn"
-                disabled={isCreating}
-                style={{ width: "auto", minHeight: "36px", padding: "6px 16px" }}
-              >
-                {isCreating ? "CREATING..." : "+ CREATE SECONDARY ADMIN"}
-              </button>
-            </form>
-          )}
-        </div>
+        </>
       )}
-    </div>
+    </section>
   );
 }

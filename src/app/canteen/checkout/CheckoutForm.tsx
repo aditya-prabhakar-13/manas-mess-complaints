@@ -37,21 +37,12 @@ export function CheckoutForm({
   const [note, setNote] = useState("");
 
   return (
-    <form
-      action={action}
-      className="form"
-      style={{ display: "flex", flexDirection: "column", gap: "16px" }}
-    >
+    <form action={action} className="form">
       {/* ── Error Banner ────────────────────────────────────────────── */}
       {state.error && (
         <div className="alert alert-error" role="alert">
-          <div style={{ fontWeight: "bold", marginBottom: "4px" }}>[ERROR]</div>
-          <div>{state.error}</div>
-          {state.pricesChanged && (
-            <div style={{ marginTop: "8px" }}>
-              <a href={checkoutHref}>REVIEW UPDATED ORDER</a>
-            </div>
-          )}
+          <strong>{state.error}</strong>
+          {state.pricesChanged && <a href={checkoutHref}>Review updated order</a>}
         </div>
       )}
 
@@ -67,19 +58,17 @@ export function CheckoutForm({
       <input type="hidden" name={ORDER_FIELDS.expectedTotal} value={expectedTotal} />
 
       {/* ── Payment (fixed) ─────────────────────────────────────────── */}
-      <div className="info-row" style={{ marginBottom: 0 }}>
-        PAYMENT: Pay on Delivery (cash)
-      </div>
+      <p className="tag tag-lime">PAYMENT: Pay on Delivery (cash)</p>
 
       {/* ── Delivery location (roster, read-only) ───────────────────── */}
       <div className="field">
-        <span style={{ fontSize: "0.95rem", letterSpacing: "0.08em" }}>DELIVER TO</span>
-        <strong style={{ fontSize: "1.1rem" }}>{blockRoom}</strong>
+        <span className="label">DELIVER TO</span>
+        <strong className="figure">{blockRoom}</strong>
       </div>
 
       {/* ── Mobile ──────────────────────────────────────────────────── */}
       <div className="field">
-        <label htmlFor="phone">MOBILE NUMBER</label>
+        <label htmlFor="phone">Mobile number</label>
         <input
           id="phone"
           name={ORDER_FIELDS.phone}
@@ -92,14 +81,14 @@ export function CheckoutForm({
           onChange={(e) => setPhone(e.target.value)}
           aria-describedby="phone-hint"
         />
-        <span id="phone-hint" style={{ fontSize: "0.85rem", color: "#767676" }}>
-          10-digit mobile, starts with 6–9. Saved for next time.
+        <span id="phone-hint" className="hint">
+          10-digit mobile, starts with 6 to 9. Saved for next time.
         </span>
       </div>
 
       {/* ── Delivery note ───────────────────────────────────────────── */}
       <div className="field">
-        <label htmlFor="note">DELIVERY NOTE (OPTIONAL)</label>
+        <label htmlFor="note">Delivery note (optional)</label>
         <textarea
           id="note"
           name={ORDER_FIELDS.note}
@@ -109,23 +98,21 @@ export function CheckoutForm({
           onChange={(e) => setNote(e.target.value)}
           placeholder='e.g. "common room", "call at gate"'
         />
-        <div
-          className={
-            note.length >= DELIVERY_NOTE_MAX ? "char-counter at-limit" : "char-counter"
-          }
-        >
-          {note.length} / {DELIVERY_NOTE_MAX}
+        <div className="counter" style={{ justifyContent: "flex-end" }}>
+          <span className={note.length >= DELIVERY_NOTE_MAX ? "is-ok" : undefined}>
+            {note.length} / {DELIVERY_NOTE_MAX}
+          </span>
         </div>
       </div>
 
       {/* ── Submit (disabled while pending = double-submit protection) ─ */}
       <button
         type="submit"
-        className="btn"
+        className="btn btn-primary btn-block"
         disabled={isPending}
-        style={{ minHeight: "48px" }}
+        aria-busy={isPending}
       >
-        {isPending ? "PLACING ORDER..." : "PLACE ORDER"}
+        {isPending ? "Placing order…" : "Place order"}
       </button>
     </form>
   );

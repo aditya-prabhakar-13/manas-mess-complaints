@@ -15,15 +15,13 @@ export function AdminLoginForm() {
     <form action={action} className="form">
       {state.error && (
         <div className="alert alert-error" role="alert">
-          <div style={{ fontWeight: "bold", marginBottom: "4px" }}>
-            [LOGIN ERROR]
-          </div>
-          <div>{state.error}</div>
+          <strong>Login error</strong>
+          {state.error}
         </div>
       )}
 
       <div className="field">
-        <label htmlFor="admin-username">ADMIN USERNAME</label>
+        <label htmlFor="admin-username">Admin username</label>
         <input
           id="admin-username"
           type="text"
@@ -35,7 +33,7 @@ export function AdminLoginForm() {
       </div>
 
       <div className="field">
-        <label htmlFor="admin-password">PASSWORD</label>
+        <label htmlFor="admin-password">Password</label>
         <input
           id="admin-password"
           type="password"
@@ -48,11 +46,11 @@ export function AdminLoginForm() {
 
       <button
         type="submit"
-        className="btn"
+        className="btn btn-primary btn-block"
         disabled={isPending}
-        style={{ minHeight: "48px", marginTop: "8px" }}
+        aria-busy={isPending}
       >
-        {isPending ? "AUTHENTICATING..." : "ADMIN LOGIN"}
+        {isPending ? "Authenticating..." : "Admin login"}
       </button>
     </form>
   );
