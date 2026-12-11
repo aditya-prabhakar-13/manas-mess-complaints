@@ -1,14 +1,26 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getBoarderSession } from "@/lib/auth";
 import { logoutBoarderAction } from "@/actions/boarder-auth";
-import { db } from "@/db";
-import { students } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { computeYearOfStudy } from "@/lib/date-utils";
-import { isGalaDinnerDate, getAvailableMeals } from "@/lib/gala";
-import { ComplaintForm } from "./ComplaintForm";
 
 export const dynamic = "force-dynamic";
+
+const choiceStyle = {
+  display: "flex",
+  flexDirection: "column" as const,
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "4px",
+  textDecoration: "none",
+  minHeight: "64px",
+  padding: "12px 16px",
+};
+
+const choiceDescStyle = {
+  fontSize: "0.85rem",
+  letterSpacing: "0.04em",
+  textTransform: "none" as const,
+};
 
 export default async function HomePage() {
   const session = await getBoarderSession();
@@ -16,107 +28,62 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  // Fetch student to ensure fresh year of study & course info
-  const [student] = await db
-    .select()
-    .from(students)
-    .where(eq(students.id, session.studentId))
-    .limit(1);
-
-  const yearOfJoining = student?.yearOfJoining ?? 2024;
-  const { label: yearLabel } = computeYearOfStudy(yearOfJoining);
-  const course = student?.course ?? "B.Tech";
-
-  const isGalaDay = await isGalaDinnerDate();
-  const mealOptions = getAvailableMeals(isGalaDay);
-
   return (
     <main className="page">
-      <div className="container" style={{ maxWidth: "560px" }}>
+      <div className="container" style={{ maxWidth: "480px" }}>
         {/* ── Banner ──────────────────────────────────────────────── */}
         <div className="banner">
           <h1>MANAS HOSTEL</h1>
-          <div className="subtitle">MESS COMPLAINT PORTAL</div>
+          <div className="subtitle">BOARDER PORTAL</div>
         </div>
 
-        {/* ── Boarder Info & Logout Header ────────────────────────── */}
+        {/* ── Chooser Card ────────────────────────────────────────── */}
         <div className="card">
           <div className="card-header">
-            <span>BOARDER DETAILS (READ-ONLY)</span>
+            <span>WHAT DO YOU NEED?</span>
           </div>
 
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "10px",
               fontSize: "0.95rem",
-              marginBottom: "12px",
+              marginBottom: "16px",
+              paddingBottom: "8px",
+              borderBottom: "1px dashed #767676",
             }}
           >
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                NAME
-              </span>
-              <strong>{session.name}</strong>
-            </div>
-
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                ROLL NUMBER
-              </span>
-              <strong>{session.rollNumber}</strong>
-            </div>
-
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                ROOM
-              </span>
-              <strong>{session.blockRoom}</strong>
-            </div>
-
-            <div>
-              <span style={{ color: "#767676", fontSize: "0.8rem", display: "block" }}>
-                YEAR OF STUDY
-              </span>
-              <strong>{yearLabel}</strong>
-            </div>
+            <span style={{ color: "#767676" }}>SIGNED IN: </span>
+            <strong>
+              {session.name} · {session.blockRoom}
+            </strong>
           </div>
 
-          <div
-            style={{
-              fontSize: "0.85rem",
-              borderTop: "1px dashed #767676",
-              paddingTop: "8px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            <Link href="/feedback" className="btn" style={choiceStyle}>
+              <span>MANAS MESS FEEDBACK</span>
+              <span style={choiceDescStyle}>Report a mess meal issue to SMC</span>
+            </Link>
+
+            {/* Plain <a>: /canteen needs a full load for its inline live-total script. */}
+            <a href="/canteen" className="btn" style={choiceStyle}>
+              <span>CANTEEN FOOD ORDERING</span>
+              <span style={choiceDescStyle}>
+                Order from the canteen · Pay on Delivery
+              </span>
+            </a>
+          </div>
+
+          <form
+            action={logoutBoarderAction}
+            style={{ width: "100%", marginTop: "20px" }}
           >
-            <span style={{ color: "#767676" }}>{course}</span>
-            <form action={logoutBoarderAction} style={{ width: "auto" }}>
-              <button
-                type="submit"
-                className="btn btn-outline"
-                style={{
-                  minHeight: "32px",
-                  padding: "4px 12px",
-                  fontSize: "0.85rem",
-                  width: "auto",
-                }}
-              >
-                LOG OUT
-              </button>
-            </form>
-          </div>
-        </div>
-
-        {/* ── Complaint Form Card ─────────────────────────────────── */}
-        <div className="card">
-          <div className="card-header">
-            <span>NEW COMPLAINT SUBMISSION</span>
-          </div>
-          <ComplaintForm mealOptions={mealOptions} isGalaDay={isGalaDay} />
+            <button
+              type="submit"
+              className="btn btn-outline"
+              style={{ minHeight: "44px", width: "100%" }}
+            >
+              LOG OUT
+            </button>
+          </form>
         </div>
       </div>
     </main>

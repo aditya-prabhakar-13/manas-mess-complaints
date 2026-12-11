@@ -3,11 +3,12 @@
 // Strategy: Network-first with offline fallback
 // ============================================================
 
-const CACHE_NAME = "smc-complaint-v1";
+const CACHE_NAME = "smc-complaint-v2";
 
 // Shell assets to pre-cache on install
 const PRECACHE_URLS = [
   "/",
+  "/feedback",
   "/login",
   "/offline",
   "/icon-512.png",

@@ -88,7 +88,7 @@ export default async function DonePage() {
           {/* ── Actions ─────────────────────────────────────────────── */}
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             <Link
-              href="/"
+              href="/feedback"
               className="btn"
               style={{
                 display: "flex",
@@ -99,6 +99,20 @@ export default async function DonePage() {
               }}
             >
               SUBMIT ANOTHER COMPLAINT
+            </Link>
+
+            <Link
+              href="/"
+              className="btn btn-outline"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textDecoration: "none",
+                minHeight: "44px",
+              }}
+            >
+              ← HOME
             </Link>
 
             <form action={logoutBoarderAction} style={{ width: "100%" }}>

@@ -1,8 +1,10 @@
-# Manas Hostel Mess Complaint Portal — Production Deployment & Operations Guide
+# Manas Hostel Portal (Mess Feedback + Canteen Ordering) — Production Deployment & Operations Guide
+
+> Covers v1.0 (Mess Feedback) and v2.0 (Canteen Ordering). For a **fresh** deployment follow §3–§4. To **upgrade an existing v1.0 deployment**, follow §6.
 
 ## 1. System Architecture Overview
 
-The **Manas Hostel Mess Complaint Portal** is engineered for high performance, zero-cost serverless hosting, and resilience:
+The **Manas Hostel Portal** (Mess Feedback + Canteen Ordering) is engineered for high performance, zero-cost serverless hosting, and resilience:
 - **Frontend & Server Actions**: Next.js 15 (App Router, React 19, TypeScript) hosted on **Vercel Hobby Tier** (Zero Cost).
 - **Database**: Serverless PostgreSQL hosted on **Neon Free Tier** (Zero Redis, Zero Paid Addons).
 - **Design System**: Strict 1-bit pixel terminal aesthetic (`#000000`, `#ffffff`, `#767676`, `0px` border-radius, VT323 self-hosted font < 20 KB, critical payload < 50 KB).
@@ -37,20 +39,30 @@ The **Manas Hostel Mess Complaint Portal** is engineered for high performance, z
 
 ### Step 2: Run Drizzle Migrations
 
-Run database migrations to initialize all 9 tables (`students`, `complaints`, `smc_users`, `admins`, `gala_dates`, `login_attempts`, `submission_log`, `lockouts`, `audit_log`):
+Apply the committed migrations to create all 14 tables:
+- v1.0 (9): `students`, `complaints`, `smc_users`, `admins`, `gala_dates`, `login_attempts`, `submission_log`, `lockouts`, `audit_log`
+- v2.0 canteen (5): `canteen_users`, `menu_items`, `canteen_settings`, `canteen_orders`, `canteen_order_items` (plus the `students.phone` column)
+
+With `DATABASE_URL` in `.env.local` pointing at the production database, run from your own machine:
 
 ```bash
-# Generate migration SQL files
-npm run db:generate
-
-# Execute migration against Neon database
 npm run db:migrate
 ```
 
-*(Optional)* Seed sample student and hostel records for testing:
-```bash
-npm run db:seed
-```
+`npm run db:migrate` (`drizzle-kit migrate`) applies every pending migration in `drizzle/` in journal order (`drizzle/meta/_journal.json`) and records it, so re-running it is safe:
+
+| Migration | Adds |
+|---|---|
+| `0000_lazy_blob` | v1.0 base schema (9 tables) |
+| `0001_petite_nightshade` | Canteen tables + `students.phone` |
+| `0002_pretty_pride` | `menu_items.half_price` (optional half-portion price) |
+| `0003_faulty_makkari` | `canteen_order_items.portion` (`half` / `full`, default `full`) |
+
+Migrations are run manually by an operator; the Vercel build does **not** run them.
+
+> `npm run db:generate` is a **developer** command: it writes a new migration SQL file after someone edits `src/db/schema.ts`, and that file is reviewed and committed. It is **never** part of a deploy.
+
+> ⚠ **Never run `npm run db:seed` against production.** The seed (`src/db/seed.ts`) inserts sample students, an SMC account with a known hard-coded password, and a sample canteen staff account whose password is a known development default (or `CANTEEN_SEED_PASSWORD` if set). It is for local development databases only. Production accounts are created through the admin panel (§4).
 
 ### Step 3: Configure Environment Variables
 
@@ -71,6 +83,8 @@ Prepare the following production environment variables:
 | `NEXT_PUBLIC_SITE_URL` | Canonical production URL | `https://manas-mess.vercel.app` |
 | `NODE_ENV` | Environment mode | `production` |
 
+These are the **7** production variables. v2.0 adds no new production variable. `CANTEEN_SEED_PASSWORD` (listed in `.env.example`) is **dev-only**: it is read only by `npm run db:seed` and is **not** a Vercel variable — never set it in production.
+
 ### Step 4: Deploy to Vercel
 
 1. In the [Vercel Dashboard](https://vercel.com), click **Add New** → **Project**.
@@ -79,7 +93,7 @@ Prepare the following production environment variables:
    - **Framework Preset**: Next.js
    - **Build Command**: `npm run build`
    - **Install Command**: `npm install`
-4. In **Environment Variables**, add the 6 keys listed above.
+4. In **Environment Variables**, add the 7 keys listed above.
 5. Click **Deploy**.
    Vercel will compile the application, trace dependencies, and deploy to their global Edge network.
 
@@ -116,6 +130,9 @@ Prepare the following production environment variables:
 - Click **PRINT QR STANDEE**.
 - The page renders a high-contrast 1-bit A4 card with centered SVG vector QR code. Print and place on dining tables.
 
+### 6. Canteen Ordering (v2.0)
+- Create canteen staff accounts, add the menu and toggle the canteen Open at `/admin/canteen`. The full steps are in §6.5 below.
+
 ---
 
 ## 5. Operations & Maintenance
@@ -135,3 +152,62 @@ Prepare the following production environment variables:
 ### Moderation & Lockouts
 - Abusive or invalid complaints can be soft-deleted with mandatory justification at `/admin/complaints`.
 - Students or IPs locked out due to failed attempts can be inspected and cleared instantly at `/admin/logs`.
+
+---
+
+## 6. Upgrading an existing v1.0 deployment to v2.0 (Canteen Ordering)
+
+v2.0 adds canteen ordering next to the existing mess feedback module. Every v2.0 schema change is **additive** (new tables, plus new columns that are nullable or have a default); no v1.0 data is changed.
+
+### 6.1 Back up first
+- Create a **Neon branch** of the production database (Neon Dashboard → Branches → Create branch) as a point-in-time copy, and/or
+- Download full backups from `/admin/export` (complaints, roster, audit trail, security logs).
+
+### 6.2 Apply the migrations
+1. On your own machine, set `DATABASE_URL` in `.env.local` to the **production** pooled connection string (never commit it).
+2. Run:
+   ```bash
+   npm run db:migrate
+   ```
+   It applies the pending migrations in journal order and records each one:
+   - `0001_petite_nightshade` — creates `canteen_users`, `menu_items`, `canteen_settings`, `canteen_orders` and `canteen_order_items` (with their indexes and foreign keys) and adds the nullable `students.phone`.
+   - `0002_pretty_pride` — adds the nullable `menu_items.half_price`.
+   - `0003_faulty_makkari` — adds `canteen_order_items.portion` (default `full`).
+
+   All three are additive. Migrations that are already recorded (including `0000_lazy_blob`) are skipped, so re-running `npm run db:migrate` is safe.
+3. Do **not** run `npm run db:generate` (developer-only), and **never run `npm run db:seed` against production**.
+4. Point `.env.local` back at your development database.
+
+### 6.3 Deploy
+- Deploy the v2.0 build on Vercel (push to the production branch or redeploy). No new environment variable is required, and `CANTEEN_SEED_PASSWORD` must **not** be added to Vercel.
+
+### 6.4 Verify v1.0 still works (smoke test)
+1. Boarder login with a roster roll number → the home **chooser** at `/` (Mess Feedback / Canteen Ordering).
+2. Choose Mess Feedback → submit a complaint at `/feedback`.
+3. SMC login → the complaint appears in the `/smc/complaints` feed.
+4. Admin login → the `/admin` dashboard loads.
+
+### 6.5 Onboard the canteen
+1. **Staff accounts**: an admin creates each account at `/admin/canteen` (a username plus a generated password that is shown **once**; copy it and hand it over). Passwords can be reset and accounts deactivated there. There is no self-registration.
+2. **Menu**: add items at `/admin/canteen` (admins) or `/canteen/menu` (staff): name, category, full price and an optional half price (it must be less than the full price). Items can be marked out of stock or hidden.
+3. **Open the canteen**: the canteen stays **Closed until** someone toggles it Open (on `/canteen/desk` or `/admin/canteen`). A missing `canteen_settings` row counts as Closed. While Closed, students can browse the menu at `/canteen` but cannot order.
+
+### 6.6 Using the desk
+- Staff log in at `/canteen/login` and work from `/canteen/desk`; past orders are at `/canteen/history` and the menu at `/canteen/menu`.
+- The desk refreshes about every **15 seconds** while the tab is visible and highlights new orders.
+- Click **ENABLE SOUND** to hear the new-order beep. Browsers block audio until a click, so click it **again after every full page reload**.
+- Orders are **Pay on Delivery** only. There is no SMS or notification; staff verify an order by tapping **CALL CUSTOMER** before accepting it.
+- The queue shows the oldest **200** open orders; if more are waiting, the desk shows a notice. Work through the queue to see the rest.
+- Order flow: Placed → Accepted → Delivered. Staff can Reject with a reason; students can Cancel only while the order is Placed.
+
+### 6.7 Security, concurrency and known limits
+- **Role-checked sessions**: every session getter now verifies the role inside the signed token. Existing sessions keep working and **no one needs to log in again**; a cookie carrying another role's token (for example a boarder token placed in the admin cookie) is rejected.
+- **Order placement race**: open/closed, in-stock and not-hidden are re-checked inside the same insert statement that creates the order, so an order cannot slip in after the canteen closes or an item goes out of stock or is hidden. A price edit at the same instant is accepted; the confirmed price is snapshotted on the order.
+- **Known limits**:
+  - A deactivated **admin**'s unexpired 24 h session keeps working until it expires (unchanged since v1.0).
+  - Order numbers are the database id (`#id`); there is no separate order-number sequence.
+  - There are no automatic anti-abuse limits on orders (by design); the canteen's verification call is the control.
+
+### 6.8 Rollback
+- The migrations are additive, so rolling back means redeploying the previous (v1.0) build on Vercel. The v1.0 code leaves the new tables and columns unused.
+- **Do not drop** the canteen tables or columns; leave them in place for the next upgrade. If data itself must be restored, use the Neon branch from §6.1.

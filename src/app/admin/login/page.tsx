@@ -48,7 +48,7 @@ export default async function AdminLoginPage() {
               href="/"
               style={{ color: "#767676", textDecoration: "underline" }}
             >
-              ← Boarder Portal
+              ← Boarder Home
             </Link>
             <Link
               href="/smc"

@@ -1,0 +1,1 @@
+ALTER TABLE "canteen_order_items" ADD COLUMN "portion" varchar(4) DEFAULT 'full' NOT NULL;

@@ -26,13 +26,14 @@
   - [1. Boarder Routes (Students)](#1-boarder-routes-students)
   - [2. SMC Routes (Mess Committee)](#2-smc-routes-mess-committee)
   - [3. Administration Routes (Hostel Authority)](#3-administration-routes-hostel-authority)
+  - [3a. Canteen Staff Routes (v2.0)](#3a-canteen-staff-routes-v20)
   - [4. Streaming Export API Routes](#4-streaming-export-api-routes)
 - [Route-by-Route Deep Dive](#-route-by-route-deep-dive)
   - [Boarder Route Specifications](#boarder-route-specifications)
   - [SMC Route Specifications](#smc-route-specifications)
   - [Admin Route Specifications](#admin-route-specifications)
   - [API Export Specifications](#api-export-specifications)
-- [Database Schema (9 PostgreSQL Tables)](#-database-schema-9-postgresql-tables)
+- [Database Schema (14 PostgreSQL Tables)](#-database-schema-14-postgresql-tables)
   - [Entity Relationship Diagram](#entity-relationship-diagram)
   - [Schema Definitions & Snapshot Immutability](#schema-definitions--snapshot-immutability)
 - [Security Architecture & Hardening](#-security-architecture--hardening)
@@ -41,7 +42,7 @@
 - [Repository Structure](#-repository-structure)
 - [Environment Variables Reference](#-environment-variables-reference)
 - [Local Setup & Development](#-local-setup--development)
-- [Testing & Quality Assurance (18 Suites)](#-testing--quality-assurance-18-suites)
+- [Testing & Quality Assurance](#-testing--quality-assurance)
 - [Production Deployment Runbook](#-production-deployment-runbook)
 - [Credits & License](#-credits--license)
 
@@ -103,7 +104,7 @@ flowchart TD
     end
 
     subgraph AppRouter["Next.js 15 App Router Server Layer"]
-        AuthCheck -->|Boarder Cookie| BoarderApp["Boarder Routes (/ , /login , /done)"]
+        AuthCheck -->|Boarder Cookie| BoarderApp["Boarder Routes (/ , /feedback , /login , /done , /canteen/*)"]
         AuthCheck -->|SMC Cookie| SmcApp["SMC Routes (/smc/*)"]
         AuthCheck -->|Admin Cookie| AdminApp["Admin Routes (/admin/*)"]
         AuthCheck -->|Export Query| Exporters["Streaming Export APIs (/api/*)"]
@@ -126,7 +127,7 @@ flowchart TD
         SA_Mod --> Neon
         DocGen --> Neon
         Neon --> Drizzle["Drizzle ORM Engine"]
-        Drizzle --> Tables[(9 Relational Tables)]
+        Drizzle --> Tables[(14 Relational Tables)]
     end
 ```
 
@@ -184,7 +185,7 @@ timeline
 
 ## 🗺️ Complete Route Directory
 
-The application partitions functionality into **three authenticated user planes** and **two streaming export endpoints**:
+The application partitions functionality into **four authenticated user planes** (Boarder, SMC, Admin and, since v2.0, Canteen Staff) and **two streaming export endpoints**:
 
 ```
                                   ┌─────────────────────────────┐
@@ -199,15 +200,19 @@ The application partitions functionality into **three authenticated user planes*
 ├───────────────────────────────┬───────────────────────────┬─────────────────────────────┤
 │        Boarder Routes         │        SMC Routes         │        Admin Routes         │
 │  • /login                     │  • /smc (Login)           │  • /admin/login             │
-│  • / (Complaint Form)         │  • /smc/complaints (Feed) │  • /admin (Dashboard)       │
-│  • /done (Confirmation)       │  • /smc/archive (Monthly) │  • /admin/roster (CSV/XLSX) │
-│                               │  • /smc/forgot (Support)  │  • /admin/smc (Provision)   │
-│                               │                           │  • /admin/gala (Scheduler)  │
-│                               │                           │  • /admin/complaints (Mod)  │
-│                               │                           │  • /admin/logs (Lockouts)   │
+│  • / (Home Chooser)           │  • /smc/complaints (Feed) │  • /admin (Dashboard)       │
+│  • /feedback (Complaint Form) │  • /smc/archive (Monthly) │  • /admin/roster (CSV/XLSX) │
+│  • /done (Confirmation)       │  • /smc/forgot (Support)  │  • /admin/smc (Provision)   │
+│  • /canteen (Menu & Cart)     │                           │  • /admin/gala (Scheduler)  │
+│  • /canteen/checkout          │                           │  • /admin/complaints (Mod)  │
+│  • /canteen/orders (+ /[id])  │                           │  • /admin/logs (Lockouts)   │
 │                               │                           │  • /admin/export (Backups)  │
 │                               │                           │  • /admin/qr (Standees)     │
+│                               │                           │  • /admin/canteen (Canteen) │
 ├───────────────────────────────┴───────────────────────────┴─────────────────────────────┤
+│                            Canteen Staff Routes (v2.0)                                  │
+│  • /canteen/login   • /canteen/desk (Live Queue)   • /canteen/history   • /canteen/menu │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
 │                                Streaming Export API Routes                              │
 │  • GET /api/export/complaints (SMC & Admin Excel / PDF stream)                          │
 │  • GET /api/admin/export (Admin Full Database System Backup stream)                     │
@@ -218,8 +223,13 @@ The application partitions functionality into **three authenticated user planes*
 | Path | Methods | Middleware Guard | Description |
 |---|---|---|---|
 | [`/login`](src/app/login/page.tsx) | `GET` | Public (redirects to `/` if authenticated) | Boarder authentication via Block, Room, and Roll number against the active student roster. |
-| [`/`](src/app/page.tsx) | `GET` | Boarder Session (`manas_boarder_session`) | Core complaint form with read-only student details banner, dynamic meal radios, 2000-char counter, and honeypot. |
-| [`/done`](src/app/done/page.tsx) | `GET` | Boarder Session (`manas_boarder_session`) | Submission confirmation receipt with quick links to file another complaint or log out. |
+| [`/`](src/app/page.tsx) | `GET` | Boarder Session (`boarder_session`) | Post-login home chooser: **Mess Feedback** or **Canteen Ordering**. |
+| [`/feedback`](src/app/feedback/page.tsx) | `GET` | Boarder Session (`boarder_session`) | Core complaint form with read-only student details banner, dynamic meal radios, 2000-char counter, and honeypot. |
+| [`/done`](src/app/done/page.tsx) | `GET` | Boarder Session (`boarder_session`) | Submission confirmation receipt with quick links to file another complaint or log out. |
+| [`/canteen`](src/app/canteen/page.tsx) | `GET` | Boarder Session (`boarder_session`) | Canteen Open/Closed banner, menu with Half/Full portions and cart. The menu is browsable while Closed; ordering is not. |
+| [`/canteen/checkout`](src/app/canteen/checkout/page.tsx) | `GET` | Boarder Session (`boarder_session`) | Order review with pre-filled Block-Room, mobile number and optional delivery note; Pay on Delivery only. |
+| [`/canteen/orders`](src/app/canteen/orders/page.tsx) | `GET` | Boarder Session (`boarder_session`) | The student's own canteen orders and their status. |
+| [`/canteen/orders/[id]`](src/app/canteen/orders/[id]/page.tsx) | `GET` | Boarder Session (`boarder_session`) | Single order detail; the student can cancel while the order is still Placed. |
 
 ### 2. SMC Routes (Mess Committee)
 | Path | Methods | Middleware Guard | Description |
@@ -233,14 +243,23 @@ The application partitions functionality into **three authenticated user planes*
 | Path | Methods | Middleware Guard | Description |
 |---|---|---|---|
 | [`/admin/login`](src/app/admin/login/page.tsx) | `GET` | Public (redirects to `/admin` if authenticated) | Secure administrator sign-in portal for Super Admin and Secondary Admins. |
-| [`/admin`](src/app/admin/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | Administrative dashboard displaying high-level counts and secondary admin account creation (capped at 3). |
-| [`/admin/roster`](src/app/admin/roster/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | Bulk student roster management: CSV/XLSX file upload preview, delta computation, atomic commits, and inline editing. |
-| [`/admin/smc`](src/app/admin/smc/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | SMC representative provisioning: create reps with auto-generated 10-char passwords, reset credentials, toggle access. |
-| [`/admin/gala`](src/app/admin/gala/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | Gala Dinner date scheduler: schedule or remove special festival dates (`YYYY-MM-DD`). |
-| [`/admin/complaints`](src/app/admin/complaints/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | Comprehensive moderation desk: inspect active/archived/deleted complaints, soft-delete with justification, restore. |
-| [`/admin/logs`](src/app/admin/logs/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | Security console: view login failures, rate-limit hits, and inspect or clear active IP/Roll number lockouts. |
-| [`/admin/export`](src/app/admin/export/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | System data backup panel: download complete unpaginated complaints, roster, audit logs, and security logs in XLSX/PDF. |
-| [`/admin/qr`](src/app/admin/qr/page.tsx) | `GET` | Admin Session (`manas_admin_session`) | Print-ready A4 dining table standee generator featuring centered vector SVG QR code and scan instructions. |
+| [`/admin`](src/app/admin/page.tsx) | `GET` | Admin Session (`admin_session`) | Administrative dashboard displaying high-level counts and secondary admin account creation (capped at 3). |
+| [`/admin/roster`](src/app/admin/roster/page.tsx) | `GET` | Admin Session (`admin_session`) | Bulk student roster management: CSV/XLSX file upload preview, delta computation, atomic commits, and inline editing. |
+| [`/admin/smc`](src/app/admin/smc/page.tsx) | `GET` | Admin Session (`admin_session`) | SMC representative provisioning: create reps with auto-generated 10-char passwords, reset credentials, toggle access. |
+| [`/admin/gala`](src/app/admin/gala/page.tsx) | `GET` | Admin Session (`admin_session`) | Gala Dinner date scheduler: schedule or remove special festival dates (`YYYY-MM-DD`). |
+| [`/admin/complaints`](src/app/admin/complaints/page.tsx) | `GET` | Admin Session (`admin_session`) | Comprehensive moderation desk: inspect active/archived/deleted complaints, soft-delete with justification, restore. |
+| [`/admin/logs`](src/app/admin/logs/page.tsx) | `GET` | Admin Session (`admin_session`) | Security console: view login failures, rate-limit hits, and inspect or clear active IP/Roll number lockouts. |
+| [`/admin/export`](src/app/admin/export/page.tsx) | `GET` | Admin Session (`admin_session`) | System data backup panel: download complete unpaginated complaints, roster, audit logs, and security logs in XLSX/PDF. |
+| [`/admin/qr`](src/app/admin/qr/page.tsx) | `GET` | Admin Session (`admin_session`) | Print-ready A4 dining table standee generator featuring centered vector SVG QR code and scan instructions. |
+| [`/admin/canteen`](src/app/admin/canteen/page.tsx) | `GET` | Admin Session (`admin_session`) | Canteen management: create staff accounts (generated password shown once), reset or deactivate them, edit the menu and toggle Open/Closed. |
+
+### 3a. Canteen Staff Routes (v2.0)
+| Path | Methods | Middleware Guard | Description |
+|---|---|---|---|
+| [`/canteen/login`](src/app/canteen/login/page.tsx) | `GET` | Public (redirects to the desk if authenticated) | Canteen staff sign-in with an admin-issued username and password. |
+| [`/canteen/desk`](src/app/canteen/desk/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Live order queue: refreshes about every 15 s while visible, highlights new orders, beeps after ENABLE SOUND; Accept / Deliver / Reject, CALL CUSTOMER and the Open/Closed switch. |
+| [`/canteen/history`](src/app/canteen/history/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Past orders, 25 per page, with status and IST date filters. |
+| [`/canteen/menu`](src/app/canteen/menu/page.tsx) | `GET` | Canteen Session (`canteen_session`) | Menu editor: add or edit items, full and optional half prices, in-stock and hidden flags. |
 
 ### 4. Streaming Export API Routes
 | Path | Methods | Middleware Guard | Description |
@@ -256,7 +275,7 @@ The application partitions functionality into **three authenticated user planes*
 
 #### `GET /login`
 - **Component**: [`src/app/login/page.tsx`](src/app/login/page.tsx) & [`src/app/login/BoarderLoginForm.tsx`](src/app/login/BoarderLoginForm.tsx)
-- **Access**: Public. If `manas_boarder_session` cookie is valid, automatically redirects to `/`.
+- **Access**: Public. If `boarder_session` cookie is valid, automatically redirects to `/`.
 - **Form Inputs**:
   - `block`: Select dropdown (`A`, `B`, `C`, `D`).
   - `roomNumber`: Text input (1 to 10 characters, trimmed).
@@ -267,11 +286,13 @@ The application partitions functionality into **three authenticated user planes*
   2. Queries `students` table where `roll_number = rollNumber` AND `is_active = true`.
   3. Validates matching `block` and `room_number` (case-insensitive).
   4. On failure: inserts failure into `login_attempts`. If 5 failures occur in 15 minutes, inserts 15-minute record into `lockouts`.
-  5. On success: clears failed attempts, creates signed Jose JWT (14-day validity), sets `manas_boarder_session` `HttpOnly` cookie, redirects to `/`.
+  5. On success: clears failed attempts, creates signed Jose JWT (14-day validity), sets `boarder_session` `HttpOnly` cookie, redirects to `/`.
 
-#### `GET /`
-- **Component**: [`src/app/page.tsx`](src/app/page.tsx) & [`src/app/ComplaintForm.tsx`](src/app/ComplaintForm.tsx)
-- **Access**: Protected. Requires valid `manas_boarder_session` cookie; otherwise redirects to `/login`.
+#### `GET /feedback`
+> Since v2.0, `/` is the post-login home chooser (Mess Feedback / Canteen Ordering) and the complaint form lives at `/feedback`.
+
+- **Component**: [`src/app/feedback/page.tsx`](src/app/feedback/page.tsx) & [`src/app/feedback/ComplaintForm.tsx`](src/app/feedback/ComplaintForm.tsx)
+- **Access**: Protected. Requires valid `boarder_session` cookie; otherwise redirects to `/login`.
 - **Server-Side Data Fetched**:
   - Student record from database using JWT session ID.
   - Dynamically computed **Academic Year of Study** (e.g. `"2nd Year"`).
@@ -292,7 +313,7 @@ The application partitions functionality into **three authenticated user planes*
 
 #### `GET /done`
 - **Component**: [`src/app/done/page.tsx`](src/app/done/page.tsx)
-- **Access**: Protected. Requires valid `manas_boarder_session` cookie.
+- **Access**: Protected. Requires valid `boarder_session` cookie.
 - **UI Presentation**: Displays success acknowledgment box in 1-bit typography, with options to *"Submit Another Complaint"* (`/`) or *"Logout"* (triggers `logoutBoarderAction`).
 
 ---
@@ -301,7 +322,7 @@ The application partitions functionality into **three authenticated user planes*
 
 #### `GET /smc`
 - **Component**: [`src/app/smc/page.tsx`](src/app/smc/page.tsx) & [`src/app/smc/SmcLoginForm.tsx`](src/app/smc/SmcLoginForm.tsx)
-- **Access**: Public. If `manas_smc_session` cookie is valid, redirects to `/smc/complaints`.
+- **Access**: Public. If `smc_session` cookie is valid, redirects to `/smc/complaints`.
 - **Form Inputs**: `rollNumber` (Hostel Roll Number) and `password`.
 - **Server Action Triggered**: `loginSmcAction(formData)` in [`src/actions/smc-auth.ts`](src/actions/smc-auth.ts)
 - **Database Operations**:
@@ -309,7 +330,7 @@ The application partitions functionality into **three authenticated user planes*
   2. Queries `smc_users` where `roll_number = rollNumber` AND `is_active = true`.
   3. Compares password hash via `bcrypt.compare`.
   4. On failure: logs to `login_attempts` and triggers 15-minute lockout upon 5 strikes.
-  5. On success: sets 7-day `manas_smc_session` cookie and redirects to `/smc/complaints`.
+  5. On success: sets 7-day `smc_session` cookie and redirects to `/smc/complaints`.
 
 #### `GET /smc/complaints`
 - **Component**: [`src/app/smc/complaints/page.tsx`](src/app/smc/complaints/page.tsx) & [`src/app/smc/complaints/SmcComplaintCard.tsx`](src/app/smc/complaints/SmcComplaintCard.tsx)
@@ -346,7 +367,7 @@ The application partitions functionality into **three authenticated user planes*
 
 #### `GET /admin/login`
 - **Component**: [`src/app/admin/login/page.tsx`](src/app/admin/login/page.tsx) & [`src/app/admin/login/AdminLoginForm.tsx`](src/app/admin/login/AdminLoginForm.tsx)
-- **Access**: Public. If `manas_admin_session` cookie is valid, redirects to `/admin`.
+- **Access**: Public. If `admin_session` cookie is valid, redirects to `/admin`.
 - **Form Inputs**: `username` and `password`.
 - **Server Action Triggered**: `loginAdminAction(formData)` in [`src/actions/admin-auth.ts`](src/actions/admin-auth.ts)
 - **Special First-Run Logic**: Auto-bootstraps Super Admin account from environment variables (`SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`) if no administrator account exists in database.
@@ -354,7 +375,7 @@ The application partitions functionality into **three authenticated user planes*
   1. Validates against `admins` table.
   2. Compares password hash with `bcrypt`.
   3. Writes attempt to `login_attempts`.
-  4. On success: writes `admin_login` entry to `audit_log`, issues 24-hour `manas_admin_session` cookie, redirects to `/admin`.
+  4. On success: writes `admin_login` entry to `audit_log`, issues 24-hour `admin_session` cookie, redirects to `/admin`.
 
 #### `GET /admin`
 - **Component**: [`src/app/admin/page.tsx`](src/app/admin/page.tsx) & [`src/app/admin/AdminManagePanel.tsx`](src/app/admin/AdminManagePanel.tsx)
@@ -447,7 +468,7 @@ The application partitions functionality into **three authenticated user planes*
 
 ---
 
-## 🗄️ Database Schema (9 PostgreSQL Tables)
+## 🗄️ Database Schema (14 PostgreSQL Tables)
 
 ### Entity Relationship Diagram
 
@@ -566,6 +587,17 @@ Defined in [`src/db/schema.ts`](src/db/schema.ts):
 8. **`lockouts`**: Active IP and roll number bans with expiration timestamps.
 9. **`audit_log`**: Immutable forensic log of all administrative actions.
 
+#### v2.0 canteen tables (5 new → 14 total)
+The ER diagram above shows the 9 v1.0 tables. v2.0 (migrations `0001`–`0003` in [`drizzle/`](drizzle/)) adds:
+
+10. **`canteen_users`**: Canteen staff accounts created by an admin (unique `username`, bcrypt hash, `is_active`).
+11. **`menu_items`**: Menu with `name`, `category`, full `price`, optional `half_price`, and `in_stock` / `is_hidden` flags.
+12. **`canteen_settings`**: The Open/Closed switch (`is_open`, default `false`; a missing row counts as Closed).
+13. **`canteen_orders`**: One row per order with frozen name and Block-Room snapshots, mobile `phone`, optional delivery note, `status` (`placed` → `accepted` → `delivered`, or `rejected` / `cancelled`), total and per-status timestamps. The order number shown is the id (`#id`).
+14. **`canteen_order_items`**: Order lines with the item name and unit price snapshotted at placement, quantity and `portion` (`half` / `full`).
+
+Plus the nullable **`students.phone`** column (the mobile number remembered from checkout).
+
 ---
 
 ## 🔒 Security Architecture & Hardening
@@ -584,13 +616,16 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
 ```
 
 ### 2. Session Isolation & Token Security
-- Three separate `HttpOnly`, `SameSite=Lax` cookies:
-  - `manas_boarder_session` (14 days)
-  - `manas_smc_session` (7 days)
-  - `manas_admin_session` (24 hours)
+- Four separate `HttpOnly`, `SameSite=Lax` cookies:
+  - `boarder_session` (14 days)
+  - `smc_session` (7 days)
+  - `admin_session` (24 hours)
+  - `canteen_session` (7 days, v2.0)
 - Signed using **Jose JWT** (`HS256`) with a 64-character secret.
 - Session tokens **do not slide**, closing session fixation attack vectors.
 - Production environment enforces `Secure` cookie transmission over HTTPS.
+
+**Role-checked sessions & server-action guards (v2.0).** All four roles share one `JWT_SECRET`, so a valid signature alone does not prove the role. Every session getter in [`src/lib/auth.ts`](src/lib/auth.ts) therefore also checks the `role` claim, and a token placed in another role's cookie (for example a boarder token in `admin_session`) is rejected; existing sessions keep working without a re-login. Every exported server action re-checks its own role guard (`admin-guard`, `boarder-guard`, `canteen-guard`) before touching the database, and [`tests/server-action-guards.test.ts`](tests/server-action-guards.test.ts) audits that no action ships without one.
 
 ### 3. CSRF & Mutation Origin Verification
 All state-modifying requests (`POST`, `PUT`, `PATCH`, `DELETE`) are verified in `src/middleware.ts` by comparing incoming `Origin` and `Host` headers. External cross-origin requests are rejected with `403 Forbidden`.
@@ -695,7 +730,7 @@ manas-mess-complaints/
 │   │   ├── gala.ts                 # Gala date lookup helper
 │   │   └── qr.ts                   # Resolution-independent vector SVG QR
 │   └── middleware.ts               # Edge security headers & route guards
-├── tests/                          # 18 automated test suites (250+ assertions)
+├── tests/                          # Automated test suites (run by `npm test`)
 ├── drizzle.config.ts               # Drizzle kit schema & migration config
 ├── next.config.ts                  # Next.js framework configuration
 ├── tsconfig.json                   # Strict TypeScript compiler options
@@ -716,6 +751,7 @@ manas-mess-complaints/
 | `NEXT_PUBLIC_APP_URL` | **Yes** | `https://manas-mess.vercel.app` | Canonical site URL (encoded into table QR codes). |
 | `NEXT_PUBLIC_SITE_URL` | No | Matches `NEXT_PUBLIC_APP_URL` | Secondary canonical site origin fallback. |
 | `NODE_ENV` | No | `production` / `development` | Node environment flag (`production` enforces HTTPS cookies). |
+| `CANTEEN_SEED_PASSWORD` | No | Commented out in `.env.example` | **Dev seed only**: password of the sample canteen account created by `npm run db:seed`. Never set it in production or on Vercel. |
 
 ---
 
@@ -749,7 +785,7 @@ Fill in your `.env.local`:
 DATABASE_URL=postgresql://neondb_owner:password@ep-xxx-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
 JWT_SECRET=your_generated_64_character_hex_secret
 SUPER_ADMIN_USERNAME=admin
-SUPER_ADMIN_PASSWORD=YoManas_BurningBeast@HMC2627
+SUPER_ADMIN_PASSWORD=replace_with_strong_administrative_password
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NODE_ENV=development
@@ -757,25 +793,28 @@ NODE_ENV=development
 
 ### 4. Push Database Schema & Seed Data
 ```bash
-# Push schema migrations to Neon
-npm run db:generate
+# Apply the committed migrations (drizzle/) to your dev database
 npm run db:migrate
 
-# Seed sample students, admin, and SMC rep
+# Seed sample students, admin, SMC rep and a sample canteen account (LOCAL DEV DATABASE ONLY)
 npm run db:seed
 ```
+
+- `npm run db:generate` is only needed **after you edit `src/db/schema.ts`**: it writes a new migration file to commit. It is never part of a deploy.
+- `npm run db:seed` is for **local development databases only — never run it against production**. It creates sample accounts with known passwords (the canteen one uses `CANTEEN_SEED_PASSWORD` if set, otherwise a dev default).
+- Upgrading an existing v1.0 production deployment to v2.0: follow [DEPLOYMENT.md §6](DEPLOYMENT.md#6-upgrading-an-existing-v10-deployment-to-v20-canteen-ordering).
 
 ### 5. Launch Development Server
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to view the complaint form.
+Open [http://localhost:3000](http://localhost:3000), log in as a boarder and pick **Mess Feedback** or **Canteen Ordering** on the home chooser.
 
 ---
 
-## 🧪 Testing & Quality Assurance (18 Suites)
+## 🧪 Testing & Quality Assurance
 
-The project includes **18 automated test suites** with over **250 assertions** verifying every critical layer:
+`npm test` runs every suite listed in `package.json`'s `test` script, verifying every critical layer:
 
 ```bash
 # Run all automated tests
@@ -809,6 +848,23 @@ npm run build
 | [`tests/admin-export.test.ts`](tests/admin-export.test.ts) | Full system backup endpoints (complaints, roster, audit, logs) in XLSX and PDF. |
 | [`tests/security-hardening.test.ts`](tests/security-hardening.test.ts) | Security headers (HSTS, strict CSP), edge route defense, CSRF origin checks, and race conditions. |
 | [`tests/acceptance-criteria.test.ts`](tests/acceptance-criteria.test.ts) | End-to-end verification of all 12 SPEC Success Criteria. |
+| [`tests/bundle-performance.test.ts`](tests/bundle-performance.test.ts) | Font and critical-asset size budgets, 1-bit palette tokens, zero rounded corners. |
+| [`tests/env-validation.test.ts`](tests/env-validation.test.ts) | Production env validation, plus docs consistency: every env var in `src/` is in `.env.example` and every migration is named in `DEPLOYMENT.md`. |
+| [`tests/home-routing.test.ts`](tests/home-routing.test.ts) | Middleware guards for the home chooser `/`, `/feedback` and the student canteen routes, plus CSRF checks on them. |
+| [`tests/canteen-auth.test.ts`](tests/canteen-auth.test.ts) | Canteen staff session, middleware guards on staff routes and cross-role cookie isolation. |
+| [`tests/canteen-manage.test.ts`](tests/canteen-manage.test.ts) | Admin creation, reset and deactivation of canteen staff accounts. |
+| [`tests/canteen-menu.test.ts`](tests/canteen-menu.test.ts) | Menu rules: prices, optional half price, stock/hidden flags and the Open/Closed switch. |
+| [`tests/canteen-menu-guards.test.ts`](tests/canteen-menu-guards.test.ts) | Role guards on staff and admin menu actions. |
+| [`tests/canteen-orders.test.ts`](tests/canteen-orders.test.ts) | Order rules, cart parsing, Half/Full pricing and the student role guard. |
+| [`tests/canteen-orders-guards.test.ts`](tests/canteen-orders-guards.test.ts) | Role guards on student order actions. |
+| [`tests/canteen-desk.test.ts`](tests/canteen-desk.test.ts) | Desk status transitions (accept, deliver, reject) and the staff role guard. |
+| [`tests/canteen-desk-guards.test.ts`](tests/canteen-desk-guards.test.ts) | Role guards on desk actions. |
+| [`tests/desk-live.test.ts`](tests/desk-live.test.ts) | Desk polling interval, new-order highlight and ENABLE SOUND beep logic. |
+| [`tests/session-roles.test.ts`](tests/session-roles.test.ts) | Role-checked session getters reject cross-role tokens. |
+| [`tests/server-action-guards.test.ts`](tests/server-action-guards.test.ts) | Audit that every exported server action calls its role guard. |
+| [`tests/canteen-validators-zod.test.ts`](tests/canteen-validators-zod.test.ts) | Zod schemas for canteen inputs give the same results as the former hand-written parsers. |
+
+`tests/acceptance-v2.test.ts` (added by Plan 5.7) checks the v2.0 SPEC success criteria.
 
 ---
 
@@ -819,7 +875,7 @@ Deploying to production requires zero paid services:
 ### Step 1: Create Neon Database
 1. Create a free project at [neon.tech](https://neon.tech).
 2. Copy the **Pooled connection string** (ends with `-pooler...` and `?sslmode=require`).
-3. Run `npm run db:migrate` locally with this string to create all 9 tables.
+3. Run `npm run db:migrate` locally with this string to create all 14 tables. **Never run `npm run db:seed` against production.**
 
 ### Step 2: Deploy to Vercel
 1. Import the repository into [Vercel](https://vercel.com).
@@ -839,6 +895,7 @@ Deploying to production requires zero paid services:
 3. Upload your official hostel student roster at `/admin/roster`.
 4. Provision SMC committee accounts at `/admin/smc`.
 5. Print out the dining table QR standees at `/admin/qr` and place them on mess tables.
+6. Create canteen staff accounts, add the menu and toggle the canteen Open at `/admin/canteen` (it stays Closed until toggled).
 
 For full disaster recovery, rolling update, and operational procedures, see [DEPLOYMENT.md](DEPLOYMENT.md).
 

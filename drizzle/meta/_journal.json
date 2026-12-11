@@ -8,6 +8,27 @@
       "when": 1791818861037,
       "tag": "0000_lazy_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796982246937,
+      "tag": "0001_petite_nightshade",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796992964390,
+      "tag": "0002_pretty_pride",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797002116954,
+      "tag": "0003_faulty_makkari",
+      "breakpoints": true
     }
   ]
 }

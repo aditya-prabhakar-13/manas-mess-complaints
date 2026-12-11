@@ -9,6 +9,7 @@ import {
   admins,
   lockouts,
   galaDates,
+  canteenUsers,
 } from "@/db/schema";
 import { count, eq, gt } from "drizzle-orm";
 import { AdminNav } from "./AdminNav";
@@ -23,13 +24,21 @@ export default async function AdminDashboardPage() {
   }
 
   // 1. Fetch system metrics
-  const [[studentCount], [complaintCount], [smcCount], [lockoutCount], [galaCount]] =
+  const [
+    [studentCount],
+    [complaintCount],
+    [smcCount],
+    [lockoutCount],
+    [galaCount],
+    [canteenCount],
+  ] =
     await Promise.all([
       db.select({ count: count() }).from(students).where(eq(students.isActive, true)),
       db.select({ count: count() }).from(complaints),
       db.select({ count: count() }).from(smcUsers).where(eq(smcUsers.isActive, true)),
       db.select({ count: count() }).from(lockouts).where(gt(lockouts.lockedUntil, new Date())),
       db.select({ count: count() }).from(galaDates),
+      db.select({ count: count() }).from(canteenUsers).where(eq(canteenUsers.isActive, true)),
     ]);
 
   // 2. Fetch admin list
@@ -94,6 +103,20 @@ export default async function AdminDashboardPage() {
             <div style={{ marginTop: "6px" }}>
               <Link href="/admin/smc" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
                 Manage SMC →
+              </Link>
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: "14px 16px" }}>
+            <div style={{ fontSize: "0.8rem", color: "#767676", marginBottom: "4px" }}>
+              ACTIVE CANTEEN STAFF
+            </div>
+            <div style={{ fontSize: "1.8rem", fontWeight: "bold" }}>
+              {canteenCount?.count ?? 0}
+            </div>
+            <div style={{ marginTop: "6px" }}>
+              <Link href="/admin/canteen" style={{ fontSize: "0.75rem", textDecoration: "underline" }}>
+                Manage canteen →
               </Link>
             </div>
           </div>

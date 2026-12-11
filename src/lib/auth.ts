@@ -1,7 +1,14 @@
 /**
  * Jose JWT session management.
  * Handles signing, verifying, and cookie management for
- * Boarder (14-day), SMC (7-day), and Admin (24h) sessions.
+ * Boarder (14-day), SMC (7-day), Admin (24h) and Canteen (7-day) sessions.
+ *
+ * Every role is signed with the same JWT_SECRET, so a valid signature alone
+ * does not say which role a token belongs to. Every convenience getter
+ * (getBoarderSession, getSmcSession, getAdminSession, getCanteenSession) is
+ * therefore role-checked: it returns null unless the payload's `role` equals
+ * the getter's role exactly (NFR-08). The check runs after verification, so it
+ * covers both the cookie path and the `tokenOverride` path.
  */
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
@@ -52,7 +59,13 @@ export interface AdminSession extends JWTPayload {
   isSuperAdmin: boolean;
 }
 
-export type AnySession = BoarderSession | SmcSession | AdminSession;
+export interface CanteenSession extends JWTPayload {
+  role: "canteen";
+  canteenUserId: number;
+  username: string;
+}
+
+export type AnySession = BoarderSession | SmcSession | AdminSession | CanteenSession;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // COOKIE NAMES
@@ -60,6 +73,7 @@ export type AnySession = BoarderSession | SmcSession | AdminSession;
 export const COOKIE_BOARDER = "boarder_session";
 export const COOKIE_SMC = "smc_session";
 export const COOKIE_ADMIN = "admin_session";
+export const COOKIE_CANTEEN = "canteen_session";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EXPIRY CONSTANTS (seconds)
@@ -67,6 +81,7 @@ export const COOKIE_ADMIN = "admin_session";
 export const BOARDER_SESSION_TTL = 14 * 24 * 60 * 60; // 14 days, non-sliding
 export const SMC_SESSION_TTL = 7 * 24 * 60 * 60;      // 7 days
 export const ADMIN_SESSION_TTL = 24 * 60 * 60;         // 24 hours
+export const CANTEEN_SESSION_TTL = 60 * 60 * 24 * 7;   // 7 days
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SIGN TOKEN
@@ -150,17 +165,26 @@ export async function getSession<T extends JWTPayload>(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CONVENIENCE GETTERS
+// CONVENIENCE GETTERS (role-checked)
 // ─────────────────────────────────────────────────────────────────────────────
+/** Returns the session only when its `role` strictly equals `role`; otherwise null. */
+function withRole<T extends AnySession>(session: T | null, role: T["role"]): T | null {
+  if (!session || session.role !== role) return null;
+  return session;
+}
+
 export async function getBoarderSession(tokenOverride?: string): Promise<BoarderSession | null> {
-  return getSession<BoarderSession>(COOKIE_BOARDER, tokenOverride);
+  return withRole(await getSession<BoarderSession>(COOKIE_BOARDER, tokenOverride), "boarder");
 }
 
 export async function getSmcSession(tokenOverride?: string): Promise<SmcSession | null> {
-  return getSession<SmcSession>(COOKIE_SMC, tokenOverride);
+  return withRole(await getSession<SmcSession>(COOKIE_SMC, tokenOverride), "smc");
 }
 
 export async function getAdminSession(tokenOverride?: string): Promise<AdminSession | null> {
-  return getSession<AdminSession>(COOKIE_ADMIN, tokenOverride);
+  return withRole(await getSession<AdminSession>(COOKIE_ADMIN, tokenOverride), "admin");
 }
 
+export async function getCanteenSession(tokenOverride?: string): Promise<CanteenSession | null> {
+  return withRole(await getSession<CanteenSession>(COOKIE_CANTEEN, tokenOverride), "canteen");
+}

@@ -4,16 +4,40 @@ import {
   COOKIE_BOARDER,
   COOKIE_SMC,
   COOKIE_ADMIN,
+  COOKIE_CANTEEN,
 } from "@/lib/auth";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ROUTE MATCHERS
 // ─────────────────────────────────────────────────────────────────────────────
-const BOARDER_PROTECTED = ["/", "/done"];
+// Exact-match boarder pages. "/canteen" is matched exactly (never as a prefix)
+// so canteen staff routes (/canteen/login, /canteen/desk, ...) are not swallowed.
+const BOARDER_PROTECTED = ["/", "/done", "/feedback", "/canteen"];
+// Boarder sub-trees: path equals the prefix or starts with prefix + "/".
+const BOARDER_PROTECTED_PREFIXES = ["/canteen/checkout", "/canteen/orders"];
 const BOARDER_AUTH_ROUTES = ["/login"];
 
 const SMC_PROTECTED = ["/smc/complaints", "/smc/archive"];
 const SMC_AUTH_ROUTES = ["/smc"];
+
+// Canteen staff sub-trees: path equals the prefix or starts with prefix + "/".
+const CANTEEN_STAFF_PREFIXES = ["/canteen/desk", "/canteen/history", "/canteen/menu"];
+const CANTEEN_AUTH_ROUTE = "/canteen/login";
+
+function matchesPrefix(pathname: string, prefixes: string[]): boolean {
+  return prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+function isBoarderProtected(pathname: string): boolean {
+  return (
+    BOARDER_PROTECTED.includes(pathname) ||
+    matchesPrefix(pathname, BOARDER_PROTECTED_PREFIXES)
+  );
+}
+
+function isCanteenStaffProtected(pathname: string): boolean {
+  return matchesPrefix(pathname, CANTEEN_STAFF_PREFIXES);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPER: Attach baseline security headers
@@ -130,7 +154,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── Boarder routes ─────────────────────────────────────────────────────────
-  if (pathname === "/" || BOARDER_PROTECTED.some((p) => pathname === p)) {
+  if (isBoarderProtected(pathname)) {
     const token = request.cookies.get(COOKIE_BOARDER)?.value;
     if (!token) {
       return applySecurityHeaders(
@@ -152,6 +176,34 @@ export async function middleware(request: NextRequest) {
       if (session && (session as { role?: string }).role === "boarder") {
         return applySecurityHeaders(
           NextResponse.redirect(new URL("/", request.url))
+        );
+      }
+    }
+  }
+
+  // ── Canteen staff routes ───────────────────────────────────────────────────
+  if (isCanteenStaffProtected(pathname)) {
+    const token = request.cookies.get(COOKIE_CANTEEN)?.value;
+    if (!token) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL(CANTEEN_AUTH_ROUTE, request.url))
+      );
+    }
+    const session = await verifyToken(token);
+    if (!session || (session as { role?: string }).role !== "canteen") {
+      const response = NextResponse.redirect(new URL(CANTEEN_AUTH_ROUTE, request.url));
+      response.cookies.delete(COOKIE_CANTEEN);
+      return applySecurityHeaders(response);
+    }
+  }
+
+  if (pathname === CANTEEN_AUTH_ROUTE) {
+    const token = request.cookies.get(COOKIE_CANTEEN)?.value;
+    if (token) {
+      const session = await verifyToken(token);
+      if (session && (session as { role?: string }).role === "canteen") {
+        return applySecurityHeaders(
+          NextResponse.redirect(new URL("/canteen/desk", request.url))
         );
       }
     }
@@ -215,6 +267,9 @@ export const config = {
     "/",
     "/login",
     "/done",
+    "/feedback",
+    "/canteen",
+    "/canteen/:path*",
     "/smc",
     "/smc/:path*",
     "/admin",

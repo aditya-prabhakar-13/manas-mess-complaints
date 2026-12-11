@@ -2,7 +2,7 @@
 .gsd/
 .agent/
 .gemini/
-
+.claude
 # Dependencies
 node_modules/
 
@@ -28,3 +28,7 @@ yarn-error.log*
 # Operating System
 .DS_Store
 Thumbs.db
+
+# GSD workflow files (local only)
+GSD-STYLE.md
+PROJECT_RULES.md

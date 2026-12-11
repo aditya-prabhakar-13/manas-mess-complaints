@@ -62,7 +62,7 @@ export async function addGalaDateAction(
 
   revalidatePath("/admin/gala");
   revalidatePath("/admin");
-  revalidatePath("/");
+  revalidatePath("/feedback");
 
   return { success: true };
 }
@@ -99,5 +99,5 @@ export async function removeGalaDateAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/gala");
   revalidatePath("/admin");
-  revalidatePath("/");
+  revalidatePath("/feedback");
 }

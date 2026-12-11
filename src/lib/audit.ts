@@ -6,12 +6,12 @@ import { db } from "@/db";
 import { auditLog } from "@/db/schema";
 
 export interface AuditLogOptions {
-  actorId: string;       // Admin username or 'system'
+  actorId: string;       // Admin username, 'canteen:<username>' or 'system'
   action: string;        // e.g. 'login', 'create_secondary_admin', 'soft_delete_complaint'
   targetType?: string;   // e.g. 'admin', 'complaint', 'smc_user', 'roster', 'gala_date', 'lockout'
   targetId?: string;     // ID or key of target entity
   details?: Record<string, unknown>;
-  actorType?: "admin" | "system";
+  actorType?: "admin" | "system" | "canteen"; // who acted; defaults to "admin"
 }
 
 export async function recordAuditLog(options: AuditLogOptions): Promise<void> {

@@ -88,6 +88,52 @@ async function main() {
     .onConflictDoNothing();
   console.log(`✅ Gala date: ${todayStr} (today, for testing)`);
 
+  // ── CANTEEN USER ─────────────────────────────────────────────────────────
+  const canteenUsername = "canteen1";
+  const canteenPasswordFromEnv = process.env.CANTEEN_SEED_PASSWORD;
+  const canteenPassword = canteenPasswordFromEnv ?? "Canteen@2026";
+  const canteenHash = await bcrypt.hash(canteenPassword, SALT_ROUNDS);
+  await db
+    .insert(schema.canteenUsers)
+    .values({
+      username: canteenUsername,
+      passwordHash: canteenHash,
+      isActive: true,
+    })
+    .onConflictDoNothing();
+  console.log(
+    `✅ Canteen user: ${canteenUsername} (password from ${
+      canteenPasswordFromEnv ? "CANTEEN_SEED_PASSWORD" : "dev default"
+    })`
+  );
+
+  // ── SAMPLE MENU ITEMS (only when the menu is empty) ──────────────────────
+  const existingMenu = await db
+    .select({ id: schema.menuItems.id })
+    .from(schema.menuItems)
+    .limit(1);
+  if (existingMenu.length === 0) {
+    const sampleMenu: schema.NewMenuItem[] = [
+      { name: "Samosa", category: "Snacks", price: 15 },
+      { name: "Veg Sandwich", category: "Snacks", price: 40 },
+      { name: "Maggi", category: "Meals", price: 30, halfPrice: 20 },
+      { name: "Egg Fried Rice", category: "Meals", price: 70, halfPrice: 40 },
+      { name: "Tea", category: "Drinks", price: 10 },
+      { name: "Cold Coffee", category: "Drinks", price: 50 },
+    ];
+    await db.insert(schema.menuItems).values(sampleMenu);
+    console.log(`✅ Menu items: ${sampleMenu.length} sample items added`);
+  } else {
+    console.log("✅ Menu items: already present, skipped");
+  }
+
+  // ── CANTEEN SETTINGS (single row, id 1) ──────────────────────────────────
+  await db
+    .insert(schema.canteenSettings)
+    .values({ id: 1, isOpen: false })
+    .onConflictDoNothing();
+  console.log("✅ Canteen settings: row 1 (closed by default)");
+
   console.log("\n🎉 Seed complete!");
 }
 

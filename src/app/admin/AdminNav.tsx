@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "DASHBOARD" },
   { href: "/admin/roster", label: "ROSTER" },
   { href: "/admin/smc", label: "SMC ACCOUNTS" },
+  { href: "/admin/canteen", label: "CANTEEN" },
   { href: "/admin/gala", label: "GALA DATES" },
   { href: "/admin/complaints", label: "COMPLAINTS" },
   { href: "/admin/logs", label: "LOGS & LOCKOUTS" },

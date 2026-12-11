@@ -1,0 +1,170 @@
+/**
+ * Session Getter Role-Check Test Suite (Plan 5.1, NFR-08).
+ * Every role is signed with the same JWT_SECRET, so the getters in
+ * src/lib/auth.ts must reject tokens whose `role` does not match. Uses real
+ * signed tokens through the `tokenOverride` argument (outside a request scope
+ * `cookies()` throws and `getSession` returns null). No database.
+ * Run: npx tsx tests/session-roles.test.ts
+ */
+import { readFileSync } from "fs";
+import path from "path";
+import { SignJWT } from "jose";
+import { NextRequest } from "next/server";
+import {
+  signToken,
+  getBoarderSession,
+  getSmcSession,
+  getAdminSession,
+  getCanteenSession,
+  COOKIE_ADMIN,
+  ADMIN_SESSION_TTL,
+  BOARDER_SESSION_TTL,
+  SMC_SESSION_TTL,
+  CANTEEN_SESSION_TTL,
+} from "../src/lib/auth";
+import { getVerifiedAdminSession } from "../src/lib/admin-guard";
+import { middleware } from "../src/middleware";
+
+let passed = 0;
+let failed = 0;
+
+function assert(condition: boolean | undefined | null, message: string) {
+  if (condition) {
+    console.log(`  ✅ PASS: ${message}`);
+    passed++;
+  } else {
+    console.error(`  ❌ FAIL: ${message}`);
+    failed++;
+  }
+}
+
+type Role = "boarder" | "smc" | "admin" | "canteen";
+const ROLES: Role[] = ["boarder", "smc", "admin", "canteen"];
+
+const GETTERS: Record<Role, { name: string; fn: (t?: string) => Promise<unknown> }> = {
+  boarder: { name: "getBoarderSession", fn: getBoarderSession },
+  smc: { name: "getSmcSession", fn: getSmcSession },
+  admin: { name: "getAdminSession", fn: getAdminSession },
+  canteen: { name: "getCanteenSession", fn: getCanteenSession },
+};
+
+// Payloads match what the login actions sign.
+const PAYLOADS: Record<Role, Record<string, unknown>> = {
+  boarder: {
+    role: "boarder",
+    studentId: 5,
+    rollNumber: "R1",
+    name: "Asha",
+    block: "A",
+    roomNumber: "214",
+    blockRoom: "A-214",
+  },
+  smc: { role: "smc", smcUserId: 3, rollNumber: "SMC001" },
+  admin: { role: "admin", adminId: 1, username: "root", isSuperAdmin: true },
+  canteen: { role: "canteen", canteenUserId: 7, username: "canteen1" },
+};
+
+const TTL: Record<Role, number> = {
+  boarder: BOARDER_SESSION_TTL,
+  smc: SMC_SESSION_TTL,
+  admin: ADMIN_SESSION_TTL,
+  canteen: CANTEEN_SESSION_TTL,
+};
+
+const article = (r: Role) => (r === "admin" ? "an" : "a");
+
+/** Body of `export async function NAME` up to the next top-level export/function. */
+function functionBody(src: string, name: string): string {
+  const start = src.indexOf(`export async function ${name}(`);
+  if (start === -1) return "";
+  const rest = src.slice(start + 1);
+  const next = rest.search(/\n(export |function |async function )/);
+  return next === -1 ? rest : rest.slice(0, next);
+}
+
+async function runTests() {
+  console.log("🧪 Session getter role checks\n");
+
+  const tokens = {} as Record<Role, string>;
+  for (const role of ROLES) tokens[role] = await signToken(PAYLOADS[role], TTL[role]);
+
+  // ── 1. 4×4 matrix ─────────────────────────────────────────────────────────
+  console.log("1. Getter × token role matrix");
+  for (const getterRole of ROLES) {
+    const { name, fn } = GETTERS[getterRole];
+    for (const tokenRole of ROLES) {
+      const session = (await fn(tokens[tokenRole])) as { role?: string } | null;
+      if (getterRole === tokenRole) {
+        assert(
+          session !== null && session.role === tokenRole,
+          `${name} accepts ${article(tokenRole)} ${tokenRole} token`
+        );
+      } else {
+        assert(session === null, `${name} rejects ${article(tokenRole)} ${tokenRole} token`);
+      }
+    }
+  }
+
+  // ── 2. Malformed / expired / foreign tokens ───────────────────────────────
+  console.log("\n2. Malformed, expired and foreign-secret tokens");
+  const foreignKey = new TextEncoder().encode("a-completely-different-secret-key-0123456789");
+  for (const role of ROLES) {
+    const { name, fn } = GETTERS[role];
+    const base = { ...PAYLOADS[role] };
+    const noRole = { ...base };
+    delete noRole.role;
+    const capitalised = role.charAt(0).toUpperCase() + role.slice(1);
+
+    const noRoleToken = await signToken(noRole, TTL[role]);
+    const wrongCaseToken = await signToken({ ...base, role: capitalised }, TTL[role]);
+    const arrayRoleToken = await signToken({ ...base, role: [role] }, TTL[role]);
+    const expiredToken = await signToken(base, -10);
+    const foreignToken = await new SignJWT(base)
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime(Math.floor(Date.now() / 1000) + 3600)
+      .sign(foreignKey);
+
+    assert((await fn(noRoleToken)) === null, `${name} rejects a token with no role`);
+    assert((await fn(wrongCaseToken)) === null, `${name} rejects role "${capitalised}" (wrong case)`);
+    assert((await fn(arrayRoleToken)) === null, `${name} rejects role ["${role}"] (array)`);
+    assert((await fn(expiredToken)) === null, `${name} rejects an expired token`);
+    assert((await fn("not-a-jwt")) === null, `${name} rejects "not-a-jwt"`);
+    assert((await fn(foreignToken)) === null, `${name} rejects a token signed with a different secret`);
+  }
+
+  // ── 3. Cookie-attack regression ───────────────────────────────────────────
+  console.log("\n3. Non-admin token presented as the admin session");
+  assert((await getAdminSession(tokens.boarder)) === null, "getAdminSession(boarderToken) is null");
+  assert((await getVerifiedAdminSession(tokens.boarder)) === null, "getVerifiedAdminSession(boarderToken) is null");
+  assert((await getAdminSession(tokens.canteen)) === null, "getAdminSession(canteenToken) is null");
+  assert((await getAdminSession(tokens.smc)) === null, "getAdminSession(smcToken) is null");
+
+  const res = await middleware(
+    new NextRequest("http://localhost:3000/admin", {
+      headers: { cookie: `${COOKIE_ADMIN}=${tokens.boarder}` },
+    })
+  );
+  const location = res.headers.get("location") ?? "";
+  assert(res.status === 307, `middleware GET /admin with a boarder token in admin_session → 307 (got ${res.status})`);
+  assert(location.endsWith("/admin/login"), `middleware redirects to /admin/login (got "${location}")`);
+
+  // ── 4. Source pin on src/lib/auth.ts ──────────────────────────────────────
+  console.log("\n4. Source check: every getter is role-checked");
+  const authSrc = readFileSync(path.join(__dirname, "..", "src", "lib", "auth.ts"), "utf-8");
+  for (const role of ROLES) {
+    const { name } = GETTERS[role];
+    const body = functionBody(authSrc, name);
+    assert(body.length > 0, `${name} found in src/lib/auth.ts`);
+    assert(body.includes("withRole("), `${name} body calls withRole(`);
+    assert(body.includes(`"${role}"`), `${name} body contains the "${role}" role literal`);
+  }
+
+  console.log(`\n📊 Results: ${passed} passed, ${failed} failed`);
+  if (failed > 0) process.exit(1);
+}
+
+runTests().catch((err) => {
+  console.error("Unexpected error:", err);
+  process.exit(1);
+});
