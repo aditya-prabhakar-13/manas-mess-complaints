@@ -1,7 +1,7 @@
 {
-  "name": "Manas Hostel Mess Complaint Portal",
-  "short_name": "Mess Complaints",
-  "description": "Submit and review mess food complaints for Manas Hostel, managed by the Services Managing Committee (SMC).",
+  "name": "Yo Manas",
+  "short_name": "Yo Manas",
+  "description": "Yo Manas is the boarders' portal for Manas Hostel: report mess meal issues to the SMC and order canteen food, pay on delivery.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3eee6",
@@ -10,8 +10,8 @@
   "scope": "/",
   "icons": [
     {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
@@ -19,7 +19,19 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "categories": ["food", "utilities"],

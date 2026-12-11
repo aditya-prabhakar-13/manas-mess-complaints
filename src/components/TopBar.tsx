@@ -28,8 +28,8 @@ export function TopBar({ area, home = "/", links = [], current, logout, logoutLa
         Skip to content
       </a>
       <div className="wrap top-in">
-        <Link href={home} className="mark" aria-label={`Manas Hostel ${area}, home`}>
-          Manas Hostel
+        <Link href={home} className="mark" aria-label={`Yo Manas ${area}, home`}>
+          Yo Manas
           <small>{area}</small>
         </Link>
         {meta && <div className="row small">{meta}</div>}

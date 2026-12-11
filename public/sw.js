@@ -1,9 +1,9 @@
 // ============================================================
-// SERVICE WORKER — Manas Hostel Mess Complaint Portal PWA
+// SERVICE WORKER — Yo Manas PWA
 // Strategy: Network-first with offline fallback
 // ============================================================
 
-const CACHE_NAME = "smc-complaint-v2";
+const CACHE_NAME = "smc-complaint-v3";
 
 // Shell assets to pre-cache on install
 const PRECACHE_URLS = [
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   "/feedback",
   "/login",
   "/offline",
+  "/icon-192.png",
   "/icon-512.png",
 ];
 
